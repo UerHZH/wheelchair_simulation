@@ -1,0 +1,24 @@
+# ============================================================
+# ros2_control 控制器配置
+# ============================================================
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz — 与 LQR 控制频率匹配
+
+    # ---- 广播器 ----
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    # ---- 力矩控制器 (左右轮) ----
+    effort_controller:
+      type: effort_controllers/JointGroupEffortController
+
+# ============================================================
+# 力矩控制器参数
+# ============================================================
+effort_controller:
+  ros__parameters:
+    joints:
+      - left_wheel_joint
+      - right_wheel_joint

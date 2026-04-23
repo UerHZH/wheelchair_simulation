@@ -1,0 +1,373 @@
+<?xml version="1.0"?>
+<!--
+  二轮自平衡轮椅 URDF 模型
+  物理参数与 MATLAB 仿真 / LQR 控制器一致
+
+  坐标系 (ROS 标准):
+    X — 前进方向
+    Y — 左侧
+    Z — 上方
+
+  关节:
+    left_wheel_joint  — 左轮，绕 Y 轴旋转 (continuous)
+    right_wheel_joint — 右轮，绕 Y 轴旋转 (continuous)
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="wheelchair">
+  <xacro:arg name="controllers_file" default="package://wheelchair_gazebo_sim/config/controllers.yaml"/>
+  <xacro:arg name="simple_visuals" default="false"/>
+  <xacro:arg name="enable_decorations" default="true"/>
+  <xacro:arg name="enable_wheel_visuals" default="true"/>
+  <xacro:arg name="enable_imu_visual" default="true"/>
+  <xacro:arg name="enable_imu_sensor" default="true"/>
+  <xacro:arg name="enable_imu_link" default="true"/>
+  <xacro:arg name="enable_wheels" default="true"/>
+  <xacro:arg name="enable_ros2_control" default="true"/>
+  <xacro:arg name="enable_gazebo_materials" default="true"/>
+
+  <!-- ==================== 物理参数 (xacro 宏) ==================== -->
+
+  <!-- 车身 -->
+  <xacro:property name="body_mass"   value="60.0"/>   <!-- 车身+人总质量 kg -->
+  <xacro:property name="body_length" value="0.50"/>   <!-- 车身长度 (X) m -->
+  <xacro:property name="body_width"  value="0.55"/>   <!-- 车身宽度 (Y) m -->
+  <xacro:property name="body_height" value="0.60"/>   <!-- 车身高度 (Z) m -->
+
+  <!-- 轮子 -->
+  <xacro:property name="wheel_mass"   value="2.0"/>   <!-- 单轮质量 kg -->
+  <xacro:property name="wheel_radius" value="0.15"/>  <!-- 轮半径 R m -->
+  <xacro:property name="wheel_width"  value="0.05"/>  <!-- 轮宽 m -->
+
+  <!-- 几何关系 -->
+  <xacro:property name="L" value="0.30"/>  <!-- 质心到轮轴距离 m -->
+  <xacro:property name="d" value="0.50"/>  <!-- 左右轮间距 (轮距) m -->
+  <xacro:property name="d_half" value="0.25"/>  <!-- d/2 -->
+
+  <!-- 万向轮 -->
+  <xacro:property name="caster_radius" value="0.04"/>
+  <xacro:property name="caster_mass"   value="0.5"/>
+
+  <!-- ==================== 材质 ==================== -->
+  <material name="body_blue">
+    <color rgba="0.15 0.35 0.75 1.0"/>
+  </material>
+  <material name="wheel_dark">
+    <color rgba="0.2 0.2 0.2 1.0"/>
+  </material>
+  <material name="wheel_rim">
+    <color rgba="0.6 0.6 0.6 1.0"/>
+  </material>
+  <material name="caster_white">
+    <color rgba="0.9 0.9 0.9 1.0"/>
+  </material>
+  <material name="seat_gray">
+    <color rgba="0.4 0.4 0.45 1.0"/>
+  </material>
+  <material name="handlebar">
+    <color rgba="0.5 0.5 0.5 1.0"/>
+  </material>
+
+  <!-- ==================== base_link (车身主体) ==================== -->
+  <!--
+    base_link 原点 = 车身质心位置
+    车身 box 中心在原点，底部在 z = -body_height/2 = -0.30
+    轮轴在 z = -L = -0.30 (与车身底部齐平)
+    轮子底部在 z = -L - wheel_radius = -0.45
+    生成时 spawn z = L + wheel_radius = 0.45 使轮子触地
+  -->
+  <link name="base_link">
+    <!-- 主车身 -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+      <material name="body_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 -0.08" rpy="0 0 0"/>
+      <!-- 惯量匹配 J_pitch=5.4 (绕Y) 和 J_yaw=8.0 (绕Z) -->
+      <mass value="${body_mass}"/>
+      <inertia ixx="3.0" ixy="0" ixz="0"
+               iyy="5.4" iyz="0"
+               izz="8.0"/>
+    </inertial>
+
+    <xacro:if value="$(arg enable_decorations)">
+      <xacro:unless value="$(arg simple_visuals)">
+      <!-- 座椅 (视觉装饰) -->
+      <visual>
+        <origin xyz="0.05 0 0.15" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.35 0.45 0.08"/>
+        </geometry>
+        <material name="seat_gray"/>
+      </visual>
+
+      <!-- 靠背 (视觉装饰) -->
+      <visual>
+        <origin xyz="-0.18 0 0.22" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.05 0.45 0.35"/>
+        </geometry>
+        <material name="body_blue"/>
+      </visual>
+
+      <!-- 扶手 (视觉装饰) -->
+      <visual>
+        <origin xyz="0.0 0.28 0.12" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.25 0.03 0.06"/>
+        </geometry>
+        <material name="handlebar"/>
+      </visual>
+      <visual>
+        <origin xyz="0.0 -0.28 0.12" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.25 0.03 0.06"/>
+        </geometry>
+        <material name="handlebar"/>
+      </visual>
+      </xacro:unless>
+    </xacro:if>
+  </link>
+
+  <!-- ==================== IMU 传感器 ==================== -->
+  <xacro:if value="$(arg enable_imu_link)">
+    <link name="imu_link">
+      <xacro:if value="$(arg enable_imu_visual)">
+        <xacro:unless value="$(arg simple_visuals)">
+        <visual>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.04 0.04 0.015"/>
+          </geometry>
+          <material name="wheel_dark"/>
+        </visual>
+        </xacro:unless>
+      </xacro:if>
+      <inertial>
+        <mass value="0.01"/>
+        <inertia ixx="0.000001" ixy="0" ixz="0"
+                 iyy="0.000001" iyz="0"
+                 izz="0.000001"/>
+      </inertial>
+    </link>
+
+    <joint name="imu_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="imu_link"/>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
+
+  <!-- ==================== 左轮 ==================== -->
+  <!--
+    轮轴位于 base_link 下方 L=0.30m 处
+    左轮在 Y = +d/2 = +0.25m
+    cylinder 默认轴沿 Z，rpy="1.5708 0 0" 旋转使其轴沿 Y
+    joint axis xyz="0 0 1" 在旋转后的坐标系中对应父坐标系 Y 轴
+  -->
+  <xacro:if value="$(arg enable_wheels)">
+  <link name="left_wheel_link">
+    <xacro:if value="$(arg enable_wheel_visuals)">
+      <xacro:unless value="$(arg simple_visuals)">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_dark"/>
+      </visual>
+      <!-- 轮毂 -->
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius * 0.6}" length="${wheel_width + 0.005}"/>
+        </geometry>
+        <material name="wheel_rim"/>
+      </visual>
+      </xacro:unless>
+    </xacro:if>
+    <collision>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry>
+        <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${wheel_mass}"/>
+      <!-- 实心圆柱惯量: I_axial = 0.5*m*R^2, I_radial = m/12*(3R^2+h^2) -->
+      <inertia ixx="0.011458" ixy="0" ixz="0"
+               iyy="0.022500" iyz="0"
+               izz="0.011458"/>
+    </inertial>
+  </link>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0 ${d_half} ${-L}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <dynamics damping="0.20" friction="0.05"/>
+  </joint>
+  </xacro:if>
+
+  <!-- ==================== 右轮 ==================== -->
+  <xacro:if value="$(arg enable_wheels)">
+  <link name="right_wheel_link">
+    <xacro:if value="$(arg enable_wheel_visuals)">
+      <xacro:unless value="$(arg simple_visuals)">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_dark"/>
+      </visual>
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius * 0.6}" length="${wheel_width + 0.005}"/>
+        </geometry>
+        <material name="wheel_rim"/>
+      </visual>
+      </xacro:unless>
+    </xacro:if>
+    <collision>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry>
+        <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${wheel_mass}"/>
+      <inertia ixx="0.011458" ixy="0" ixz="0"
+               iyy="0.022500" iyz="0"
+               izz="0.011458"/>
+    </inertial>
+  </link>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0 ${-d_half} ${-L}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <dynamics damping="0.20" friction="0.05"/>
+  </joint>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_ros2_control)">
+    <transmission name="left_wheel_transmission">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="left_wheel_joint">
+        <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="left_wheel_actuator">
+        <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+
+    <transmission name="right_wheel_transmission">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="right_wheel_joint">
+        <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="right_wheel_actuator">
+        <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+
+  <!-- ==================== ros2_control 接口 ==================== -->
+    <ros2_control name="wheelchair_hardware" type="system">
+      <hardware>
+        <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+      </hardware>
+      <joint name="left_wheel_joint">
+        <command_interface name="effort">
+          <param name="min">-50</param>
+          <param name="max">50</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <joint name="right_wheel_joint">
+        <command_interface name="effort">
+          <param name="min">-50</param>
+          <param name="max">50</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+    </ros2_control>
+
+  <!-- ==================== Gazebo 插件 ==================== -->
+
+  <!-- ros2_control 主插件 -->
+    <gazebo>
+      <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+        <parameters>$(arg controllers_file)</parameters>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <!-- IMU 传感器插件 (直接发布 /imu/data) -->
+  <xacro:if value="$(arg enable_imu_sensor)">
+    <gazebo reference="imu_link">
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200</update_rate>
+        <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+          <ros>
+            <namespace>/</namespace>
+            <remapping>~/out:=imu/data</remapping>
+          </ros>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- 左轮 Gazebo 物理属性 -->
+  <xacro:if value="$(arg enable_wheels)">
+    <gazebo reference="left_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+      <xacro:if value="$(arg enable_gazebo_materials)">
+        <material>Gazebo/DarkGrey</material>
+      </xacro:if>
+    </gazebo>
+
+  <!-- 右轮 Gazebo 物理属性 -->
+    <gazebo reference="right_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+      <xacro:if value="$(arg enable_gazebo_materials)">
+        <material>Gazebo/DarkGrey</material>
+      </xacro:if>
+    </gazebo>
+  </xacro:if>
+
+  <!-- 车身 Gazebo 物理属性 -->
+  <gazebo reference="base_link">
+    <xacro:if value="$(arg enable_gazebo_materials)">
+      <material>Gazebo/Blue</material>
+    </xacro:if>
+  </gazebo>
+
+</robot>

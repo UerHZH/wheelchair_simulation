@@ -1,0 +1,294 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <model name="wheelchair">
+    <pose>0 0 0.45 0 0 0</pose>
+
+    <link name="base_link">
+      <inertial>
+        <pose>0 0 -0.08 0 0 0</pose>
+        <mass>60.0</mass>
+        <inertia>
+          <ixx>3.0</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>5.4</iyy>
+          <iyz>0</iyz>
+          <izz>8.0</izz>
+        </inertia>
+      </inertial>
+      <collision name="base_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.50 0.55 0.60</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="base_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.50 0.55 0.60</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.15 0.35 0.75 1.0</ambient>
+          <diffuse>0.15 0.35 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="seat_visual">
+        <pose>0.05 0 0.15 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.35 0.45 0.08</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.4 0.4 0.45 1.0</ambient>
+          <diffuse>0.4 0.4 0.45 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="backrest_visual">
+        <pose>-0.18 0 0.22 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.05 0.45 0.35</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.15 0.35 0.75 1.0</ambient>
+          <diffuse>0.15 0.35 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="left_armrest_visual">
+        <pose>0.0 0.28 0.12 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.25 0.03 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.5 0.5 0.5 1.0</ambient>
+          <diffuse>0.5 0.5 0.5 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="right_armrest_visual">
+        <pose>0.0 -0.28 0.12 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.25 0.03 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.5 0.5 0.5 1.0</ambient>
+          <diffuse>0.5 0.5 0.5 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <link name="imu_link">
+      <pose>0 0 0.05 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>0.000001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.000001</iyy>
+          <iyz>0</iyz>
+          <izz>0.000001</izz>
+        </inertia>
+      </inertial>
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200</update_rate>
+        <plugin filename="libgazebo_ros_imu_sensor.so" name="imu_plugin">
+          <ros>
+            <namespace>/</namespace>
+            <remapping>~/out:=imu/data</remapping>
+          </ros>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        </plugin>
+      </sensor>
+    </link>
+
+    <joint name="imu_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>imu_link</child>
+    </joint>
+
+    <link name="left_wheel_link">
+      <pose>0 0.25 -0.30 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>2.0</mass>
+        <inertia>
+          <ixx>0.011458</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.022500</iyy>
+          <iyz>0</iyz>
+          <izz>0.011458</izz>
+        </inertia>
+      </inertial>
+      <collision name="left_wheel_collision">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.15</radius>
+            <length>0.05</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.9</mu>
+              <mu2>0.9</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>300000.0</kp>
+              <kd>1000.0</kd>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <visual name="left_wheel_visual">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.15</radius>
+            <length>0.05</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0.2 1.0</ambient>
+          <diffuse>0.2 0.2 0.2 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="left_wheel_hub_visual">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>0.055</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.6 1.0</ambient>
+          <diffuse>0.6 0.6 0.6 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <joint name="left_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>left_wheel_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1000000.0</lower>
+          <upper>1000000.0</upper>
+          <effort>50</effort>
+          <velocity>1000</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20</damping>
+          <friction>0.05</friction>
+        </dynamics>
+      </axis>
+    </joint>
+
+    <link name="right_wheel_link">
+      <pose>0 -0.25 -0.30 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>2.0</mass>
+        <inertia>
+          <ixx>0.011458</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.022500</iyy>
+          <iyz>0</iyz>
+          <izz>0.011458</izz>
+        </inertia>
+      </inertial>
+      <collision name="right_wheel_collision">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.15</radius>
+            <length>0.05</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.9</mu>
+              <mu2>0.9</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>300000.0</kp>
+              <kd>1000.0</kd>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <visual name="right_wheel_visual">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.15</radius>
+            <length>0.05</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0.2 1.0</ambient>
+          <diffuse>0.2 0.2 0.2 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="right_wheel_hub_visual">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>0.055</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.6 1.0</ambient>
+          <diffuse>0.6 0.6 0.6 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <joint name="right_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>right_wheel_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1000000.0</lower>
+          <upper>1000000.0</upper>
+          <effort>50</effort>
+          <velocity>1000</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20</damping>
+          <friction>0.05</friction>
+        </dynamics>
+      </axis>
+    </joint>
+
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+      <parameters>__CONTROLLERS_FILE__</parameters>
+    </plugin>
+
+  </model>
+</sdf>

@@ -1,0 +1,85 @@
+/**:
+  ros__parameters:
+    control:
+      rate_hz: 100.0
+      use_cmd_vel: true
+      cmd_vel_timeout_sec: 2.0
+      pitch_sign: 1.0
+      drive_sign: 1.0
+      odom_velocity_sign: 1.0
+      fall_recover_hold_sec: 0.8
+      opposite_motion_hold_sec: 0.35
+      auto_flip_drive_sign: true
+      auto_flip_max_count: 2
+      recover_pitch_k: 0.7
+      recover_pitch_rate_k: 0.06
+      recover_velocity_max: 0.22
+
+    limits:
+      torque_max: 120.0
+      torque_rate_max: 250.0
+      velocity_max: 0.06
+      position_err_max: 0.40
+      pitch_ref_max_deg: 0.35
+      pitch_abort_deg: 4.0
+      pitch_emergency_cut_deg: 25.0
+      fall_lock_pitch_deg: 30.0
+      fall_brake_kv: 120.0
+      fall_brake_torque_max: 25.0
+      fall_brake_v_deadband: 0.01
+      cmd_vel_linear_max: 0.03
+      cmd_vel_angular_max: 0.6
+
+    target:
+      position: 0.0
+      yaw: 0.0
+      pitch_bias: 0.0
+      pitch_bias_limit: 0.06
+
+    state_machine:
+      stable_pitch_deg: 1.2
+      stable_pitch_rate: 0.35
+      stable_hold_sec: 1.4
+      creep_hold_sec: 1.8
+      creep_velocity_max: 0.015
+      creep_yaw_rate_max: 0.08
+      enable_normal_move: false
+      motion_position_deadband: 0.01
+      motion_yaw_deadband_deg: 2.0
+
+    outer:
+      kp_position: 1.2
+      ki_position: 0.2
+      kp_yaw: 1.2
+
+    velocity_loop:
+      kp: 0.58940105
+      ki: 0.0
+      accel_ref_max: 0.10
+      accel_ref_slew: 0.35
+      pitch_ff_velocity: 0.0
+      pitch_ff_accel: 0.02
+      v_ref_slew: 0.05
+      int_limit: 0.2
+
+    balance_loop:
+      kp_pitch: 81.37741741
+      kd_pitch: 38.0
+      ki_pitch: 5.0
+      int_limit: 0.35
+      int_leak: 0.06
+      recenter_pitch_deg: 1.5
+      output_sign: -1.0
+      kp_velocity_damp: 10.0
+
+    yaw_loop:
+      kp_yaw_rate: 4.5
+      ki_yaw_rate: 0.8
+      int_limit: 0.5
+
+    topics:
+      imu: "/imu/data"
+      odom: "/odom"
+      target_pose: "/target_pose"
+      cmd_vel: "/cmd_vel"
+      cmd_torque: "/cmd_torque"
