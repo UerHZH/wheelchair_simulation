@@ -1,0 +1,220 @@
+import os
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
+from launch.conditions import IfCondition
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+
+
+def generate_launch_description():
+    bringup_share = get_package_share_directory('wheelchair_nav_bringup')
+    sim_share = get_package_share_directory('wheelchair_gazebo_sim')
+    default_map = os.path.join(bringup_share, 'maps', 'test_map.yaml')
+    default_amcl_params = os.path.join(bringup_share, 'config', 'amcl.yaml')
+    default_map_server_params = os.path.join(bringup_share, 'config', 'map_server.yaml')
+    default_nav2_params = os.path.join(bringup_share, 'config', 'nav2_params.yaml')
+    default_ekf_params = os.path.join(bringup_share, 'config', 'ekf_gps.yaml')
+    default_rviz_config = os.path.join(bringup_share, 'rviz', 'nav_demo.rviz')
+
+    use_sim_time = LaunchConfiguration('use_sim_time')
+    map_yaml_file = LaunchConfiguration('map')
+    amcl_params_file = LaunchConfiguration('amcl_params_file')
+    map_server_params_file = LaunchConfiguration('map_server_params_file')
+    nav2_params_file = LaunchConfiguration('nav2_params_file')
+    nav_rviz = LaunchConfiguration('nav_rviz')
+    rviz_config_file = LaunchConfiguration('rviz_config')
+    gazebo_gui = LaunchConfiguration('gazebo_gui')
+    use_gps_initialpose = LaunchConfiguration('use_gps_initialpose')
+    use_ekf = LaunchConfiguration('use_ekf')
+    ekf_params_file = LaunchConfiguration('ekf_params_file')
+
+    declare_use_sim_time = DeclareLaunchArgument(
+        'use_sim_time',
+        default_value='true',
+        description='Use simulation clock',
+    )
+    declare_map = DeclareLaunchArgument(
+        'map',
+        default_value=default_map,
+        description='Full path to map yaml file',
+    )
+    declare_amcl_params = DeclareLaunchArgument(
+        'amcl_params_file',
+        default_value=default_amcl_params,
+        description='Full path to AMCL parameter file',
+    )
+    declare_map_server_params = DeclareLaunchArgument(
+        'map_server_params_file',
+        default_value=default_map_server_params,
+        description='Full path to map server parameter file',
+    )
+    declare_nav2_params = DeclareLaunchArgument(
+        'nav2_params_file',
+        default_value=default_nav2_params,
+        description='Full path to Nav2 parameter file',
+    )
+    declare_run_rviz = DeclareLaunchArgument(
+        'nav_rviz',
+        default_value='true',
+        description='Launch RViz (Nav2 view)',
+    )
+    declare_rviz_config = DeclareLaunchArgument(
+        'rviz_config',
+        default_value=default_rviz_config,
+        description='RViz config path for navigation',
+    )
+    declare_gazebo_gui = DeclareLaunchArgument(
+        'gazebo_gui',
+        default_value='true',
+        description='Launch Gazebo GUI',
+    )
+    declare_use_gps_initialpose = DeclareLaunchArgument(
+        'use_gps_initialpose',
+        default_value='true',
+        description='Publish /initialpose from GPS to auto-initialize AMCL',
+    )
+    declare_use_ekf = DeclareLaunchArgument(
+        'use_ekf',
+        default_value='true',
+        description='Enable robot_localization EKF + navsat_transform',
+    )
+    declare_ekf_params = DeclareLaunchArgument(
+        'ekf_params_file',
+        default_value=default_ekf_params,
+        description='Full path to EKF/NavSat params file',
+    )
+
+    sim_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(sim_share, 'launch', 'sim.launch.py')
+        ),
+        launch_arguments={
+            'model_variant': 'nav',
+            'run_lqr': 'false',
+            'run_cascade': 'false',
+            'run_rviz': 'false',
+            'gazebo_gui': gazebo_gui,
+            'use_ekf_odom': use_ekf,
+            'ros_localhost_only': '1',
+            'rmw_implementation': 'rmw_fastrtps_cpp',
+        }.items(),
+    )
+
+    depthimage_to_laserscan = Node(
+        package='depthimage_to_laserscan',
+        executable='depthimage_to_laserscan_node',
+        name='depthimage_to_laserscan',
+        output='screen',
+        parameters=[{
+            'use_sim_time': use_sim_time,
+            'scan_time': 0.15,
+            'range_min': 0.1,
+            'range_max': 4.0,
+            'scan_height': 10,
+            'output_frame': 'base_link',
+        }],
+        remappings=[
+            ('depth', '/depth_camera/depth/image_raw'),
+            ('depth_camera_info', '/depth_camera/camera_info'),
+            ('scan', '/scan'),
+        ],
+    )
+
+    localization_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(bringup_share, 'launch', 'localization.launch.py')
+        ),
+        launch_arguments={
+            'use_sim_time': use_sim_time,
+            'map': map_yaml_file,
+            'amcl_params_file': amcl_params_file,
+            'map_server_params_file': map_server_params_file,
+        }.items(),
+    )
+
+    gps_initialpose = Node(
+        package='wheelchair_nav_bringup',
+        executable='gps_initialpose_bridge',
+        name='gps_initialpose_bridge',
+        output='screen',
+        parameters=[{
+            'frame_id': 'map',
+            'gps_topic': '/gps/fix',
+            'imu_topic': '/imu/data',
+            'publish_hz': 1.0,
+            'only_once': True,
+            'use_imu_yaw': True,
+            'covariance_xy': 0.15,
+            'covariance_yaw': 0.25,
+            'swap_xy': False,
+            'x_sign': 1.0,
+            'y_sign': 1.0,
+            'yaw_sign': 1.0,
+            'yaw_offset_deg': 0.0,
+        }, {'use_sim_time': use_sim_time}],
+        condition=IfCondition(use_gps_initialpose),
+    )
+
+    gps_fusion_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(bringup_share, 'launch', 'gps_fusion.launch.py')
+        ),
+        launch_arguments={
+            'use_sim_time': use_sim_time,
+            'params_file': ekf_params_file,
+        }.items(),
+        condition=IfCondition(use_ekf),
+    )
+
+    navigation_launch = TimerAction(
+        # Let Gazebo + map_server + AMCL settle before Nav2 servers activate.
+        period=8.0,
+        actions=[IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(
+                os.path.join(bringup_share, 'launch', 'navigation.launch.py')
+            ),
+            launch_arguments={
+                'use_sim_time': use_sim_time,
+                'params_file': nav2_params_file,
+            }.items(),
+        )],
+    )
+
+    rviz = TimerAction(
+        period=2.0,
+        actions=[Node(
+            package='rviz2',
+            executable='rviz2',
+            arguments=['-d', rviz_config_file],
+            output='screen',
+            parameters=[{'use_sim_time': use_sim_time}],
+            respawn=True,
+            respawn_delay=2.0,
+            condition=IfCondition(nav_rviz),
+        )],
+    )
+
+    return LaunchDescription([
+        declare_use_sim_time,
+        declare_map,
+        declare_amcl_params,
+        declare_map_server_params,
+        declare_nav2_params,
+        declare_run_rviz,
+        declare_rviz_config,
+        declare_gazebo_gui,
+        declare_use_gps_initialpose,
+        declare_use_ekf,
+        declare_ekf_params,
+        sim_launch,
+        depthimage_to_laserscan,
+        localization_launch,
+        gps_fusion_launch,
+        gps_initialpose,
+        navigation_launch,
+        rviz,
+    ])

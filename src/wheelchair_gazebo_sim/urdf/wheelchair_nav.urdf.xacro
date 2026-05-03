@@ -1,0 +1,539 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="wheelchair_nav">
+  <xacro:arg name="controllers_file" default="package://wheelchair_gazebo_sim/config/controllers.yaml"/>
+  <xacro:arg name="simple_visuals" default="false"/>
+  <xacro:arg name="enable_decorations" default="true"/>
+  <xacro:arg name="enable_wheel_visuals" default="true"/>
+  <xacro:arg name="enable_imu_visual" default="true"/>
+  <xacro:arg name="enable_imu_sensor" default="true"/>
+  <xacro:arg name="enable_imu_link" default="true"/>
+  <xacro:arg name="enable_wheels" default="true"/>
+  <xacro:arg name="enable_ros2_control" default="true"/>
+  <xacro:arg name="enable_gazebo_materials" default="true"/>
+  <xacro:arg name="enable_support_caster" default="true"/>
+  <xacro:arg name="enable_gps_sensor" default="true"/>
+  <xacro:arg name="enable_depth_camera" default="true"/>
+
+  <xacro:property name="body_mass" value="58.0"/>
+  <xacro:property name="body_length" value="0.50"/>
+  <xacro:property name="body_width" value="0.55"/>
+  <xacro:property name="body_height" value="0.52"/>
+
+  <xacro:property name="wheel_mass" value="2.0"/>
+  <xacro:property name="wheel_radius" value="0.15"/>
+  <xacro:property name="wheel_width" value="0.05"/>
+
+  <xacro:property name="d" value="0.50"/>
+  <xacro:property name="d_half" value="0.25"/>
+  <xacro:property name="wheel_axis_z" value="-0.22"/>
+
+  <xacro:property name="caster_radius" value="0.07"/>
+  <xacro:property name="caster_width" value="0.040"/>
+  <xacro:property name="caster_mass" value="0.8"/>
+  <xacro:property name="caster_x" value="0.20"/>
+  <xacro:property name="caster_rear_x" value="-0.20"/>
+  <!-- Keep caster contact plane aligned with main wheel contact plane -->
+  <xacro:property name="caster_z" value="-0.30"/>
+
+  <xacro:property name="imu_z" value="0.08"/>
+  <xacro:property name="gps_x" value="-0.10"/>
+  <xacro:property name="gps_z" value="0.30"/>
+  <xacro:property name="camera_x" value="0.23"/>
+  <xacro:property name="camera_z" value="0.14"/>
+
+  <material name="body_blue">
+    <color rgba="0.15 0.35 0.75 1.0"/>
+  </material>
+  <material name="wheel_dark">
+    <color rgba="0.2 0.2 0.2 1.0"/>
+  </material>
+  <material name="wheel_rim">
+    <color rgba="0.6 0.6 0.6 1.0"/>
+  </material>
+  <material name="caster_transparent">
+    <color rgba="0.95 0.95 1.0 0.45"/>
+  </material>
+  <material name="sensor_black">
+    <color rgba="0.08 0.08 0.10 1.0"/>
+  </material>
+  <material name="sensor_lens">
+    <color rgba="0.10 0.22 0.32 1.0"/>
+  </material>
+  <material name="seat_gray">
+    <color rgba="0.4 0.4 0.45 1.0"/>
+  </material>
+  <material name="handlebar">
+    <color rgba="0.5 0.5 0.5 1.0"/>
+  </material>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+      <material name="body_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <!-- Shift COM slightly forward to avoid neutral rear-tip equilibrium -->
+      <origin xyz="0.04 0 -0.12" rpy="0 0 0"/>
+      <mass value="${body_mass}"/>
+      <inertia ixx="2.8" ixy="0" ixz="0"
+               iyy="4.6" iyz="0"
+               izz="6.3"/>
+    </inertial>
+
+    <xacro:if value="$(arg enable_decorations)">
+      <xacro:unless value="$(arg simple_visuals)">
+        <visual>
+          <origin xyz="0.02 0 0.10" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.34 0.45 0.08"/>
+          </geometry>
+          <material name="seat_gray"/>
+        </visual>
+        <visual>
+          <origin xyz="-0.17 0 0.18" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.05 0.45 0.30"/>
+          </geometry>
+          <material name="body_blue"/>
+        </visual>
+        <visual>
+          <origin xyz="0.0 0.28 0.08" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.25 0.03 0.05"/>
+          </geometry>
+          <material name="handlebar"/>
+        </visual>
+        <visual>
+          <origin xyz="0.0 -0.28 0.08" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.25 0.03 0.05"/>
+          </geometry>
+          <material name="handlebar"/>
+        </visual>
+      </xacro:unless>
+    </xacro:if>
+  </link>
+
+  <xacro:if value="$(arg enable_imu_link)">
+    <link name="imu_link">
+      <xacro:if value="$(arg enable_imu_visual)">
+        <xacro:unless value="$(arg simple_visuals)">
+          <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+              <box size="0.04 0.04 0.015"/>
+            </geometry>
+            <material name="sensor_black"/>
+          </visual>
+        </xacro:unless>
+      </xacro:if>
+      <inertial>
+        <mass value="0.01"/>
+        <inertia ixx="0.000001" ixy="0" ixz="0"
+                 iyy="0.000001" iyz="0"
+                 izz="0.000001"/>
+      </inertial>
+    </link>
+
+    <joint name="imu_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="imu_link"/>
+      <origin xyz="0 0 ${imu_z}" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_gps_sensor)">
+    <link name="gps_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.025" length="0.020"/>
+        </geometry>
+        <material name="sensor_black"/>
+      </visual>
+      <inertial>
+        <mass value="0.05"/>
+        <inertia ixx="0.00001" ixy="0" ixz="0"
+                 iyy="0.00001" iyz="0"
+                 izz="0.00001"/>
+      </inertial>
+    </link>
+
+    <joint name="gps_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="gps_link"/>
+      <origin xyz="${gps_x} 0 ${gps_z}" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_depth_camera)">
+    <link name="depth_camera_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.08 0.04 0.035"/>
+        </geometry>
+        <material name="sensor_black"/>
+      </visual>
+      <visual>
+        <origin xyz="0.041 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.010" length="0.004"/>
+        </geometry>
+        <material name="sensor_lens"/>
+      </visual>
+      <inertial>
+        <mass value="0.15"/>
+        <inertia ixx="0.00008" ixy="0" ixz="0"
+                 iyy="0.00008" iyz="0"
+                 izz="0.00008"/>
+      </inertial>
+    </link>
+
+    <joint name="depth_camera_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="depth_camera_link"/>
+      <origin xyz="${camera_x} 0 ${camera_z}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="depth_camera_optical_frame">
+      <inertial>
+        <mass value="0.0001"/>
+        <inertia ixx="0.0000001" ixy="0" ixz="0"
+                 iyy="0.0000001" iyz="0"
+                 izz="0.0000001"/>
+      </inertial>
+    </link>
+
+    <joint name="depth_camera_optical_joint" type="fixed">
+      <parent link="depth_camera_link"/>
+      <child link="depth_camera_optical_frame"/>
+      <origin xyz="0 0 0" rpy="-1.57079632679 0 -1.57079632679"/>
+    </joint>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_wheels)">
+    <link name="left_wheel_link">
+      <xacro:if value="$(arg enable_wheel_visuals)">
+        <xacro:unless value="$(arg simple_visuals)">
+          <visual>
+            <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+            <geometry>
+              <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+            </geometry>
+            <material name="wheel_dark"/>
+          </visual>
+          <visual>
+            <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+            <geometry>
+              <cylinder radius="${wheel_radius * 0.6}" length="${wheel_width + 0.005}"/>
+            </geometry>
+            <material name="wheel_rim"/>
+          </visual>
+        </xacro:unless>
+      </xacro:if>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${wheel_mass}"/>
+        <inertia ixx="0.011458" ixy="0" ixz="0"
+                 iyy="0.022500" iyz="0"
+                 izz="0.011458"/>
+      </inertial>
+    </link>
+
+    <joint name="left_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="left_wheel_link"/>
+      <origin xyz="0 ${d_half} ${wheel_axis_z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.20" friction="0.05"/>
+    </joint>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_wheels)">
+    <link name="right_wheel_link">
+      <xacro:if value="$(arg enable_wheel_visuals)">
+        <xacro:unless value="$(arg simple_visuals)">
+          <visual>
+            <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+            <geometry>
+              <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+            </geometry>
+            <material name="wheel_dark"/>
+          </visual>
+          <visual>
+            <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+            <geometry>
+              <cylinder radius="${wheel_radius * 0.6}" length="${wheel_width + 0.005}"/>
+            </geometry>
+            <material name="wheel_rim"/>
+          </visual>
+        </xacro:unless>
+      </xacro:if>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${wheel_mass}"/>
+        <inertia ixx="0.011458" ixy="0" ixz="0"
+                 iyy="0.022500" iyz="0"
+                 izz="0.011458"/>
+      </inertial>
+    </link>
+
+    <joint name="right_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="right_wheel_link"/>
+      <origin xyz="0 ${-d_half} ${wheel_axis_z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.20" friction="0.05"/>
+    </joint>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_support_caster)">
+    <link name="support_caster_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${caster_radius}" length="${caster_width}"/>
+        </geometry>
+        <material name="caster_transparent"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <sphere radius="${caster_radius}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${caster_mass}"/>
+        <inertia ixx="0.0010" ixy="0" ixz="0"
+                 iyy="0.0010" iyz="0"
+                 izz="0.0010"/>
+      </inertial>
+    </link>
+
+    <joint name="support_caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="support_caster_link"/>
+      <origin xyz="${caster_x} 0 ${caster_z}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="support_caster_rear_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${caster_radius}" length="${caster_width}"/>
+        </geometry>
+        <material name="caster_transparent"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <sphere radius="${caster_radius}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${caster_mass}"/>
+        <inertia ixx="0.0010" ixy="0" ixz="0"
+                 iyy="0.0010" iyz="0"
+                 izz="0.0010"/>
+      </inertial>
+    </link>
+
+    <joint name="support_caster_rear_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="support_caster_rear_link"/>
+      <origin xyz="${caster_rear_x} 0 ${caster_z}" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_ros2_control)">
+    <transmission name="left_wheel_transmission">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="left_wheel_joint">
+        <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="left_wheel_actuator">
+        <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+
+    <transmission name="right_wheel_transmission">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="right_wheel_joint">
+        <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="right_wheel_actuator">
+        <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+
+    <ros2_control name="wheelchair_nav_hardware" type="system">
+      <hardware>
+        <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+      </hardware>
+      <joint name="left_wheel_joint">
+        <command_interface name="velocity">
+          <param name="min">-30</param>
+          <param name="max">30</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <joint name="right_wheel_joint">
+        <command_interface name="velocity">
+          <param name="min">-30</param>
+          <param name="max">30</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+    </ros2_control>
+
+    <gazebo>
+      <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+        <parameters>$(arg controllers_file)</parameters>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_imu_sensor)">
+    <gazebo reference="imu_link">
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200</update_rate>
+        <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+          <ros>
+            <namespace>/</namespace>
+            <remapping>~/out:=imu/data</remapping>
+          </ros>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_gps_sensor)">
+    <gazebo reference="gps_link">
+      <sensor name="gps_sensor" type="gps">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <plugin name="gps_plugin" filename="libgazebo_ros_gps_sensor.so">
+          <ros>
+            <namespace>/</namespace>
+            <remapping>~/out:=gps/fix</remapping>
+            <remapping>~/velocity:=gps/velocity</remapping>
+          </ros>
+          <frame_name>gps_link</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_depth_camera)">
+    <gazebo reference="depth_camera_link">
+      <sensor name="depth_camera_sensor" type="depth">
+        <always_on>true</always_on>
+        <update_rate>15</update_rate>
+        <visualize>true</visualize>
+        <camera>
+          <horizontal_fov>1.047</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.05</near>
+            <far>6.0</far>
+          </clip>
+        </camera>
+        <plugin name="depth_camera_plugin" filename="libgazebo_ros_camera.so">
+          <ros>
+            <namespace>/</namespace>
+          </ros>
+          <frame_name>depth_camera_optical_frame</frame_name>
+          <camera_name>depth_camera</camera_name>
+          <image_topic_name>depth_camera/image_raw</image_topic_name>
+          <camera_info_topic_name>depth_camera/camera_info</camera_info_topic_name>
+          <depth_image_topic_name>depth_camera/depth/image_raw</depth_image_topic_name>
+          <point_cloud_topic_name>depth_camera/points</point_cloud_topic_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_wheels)">
+    <gazebo reference="left_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+      <xacro:if value="$(arg enable_gazebo_materials)">
+        <material>Gazebo/DarkGrey</material>
+      </xacro:if>
+    </gazebo>
+
+    <gazebo reference="right_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+      <xacro:if value="$(arg enable_gazebo_materials)">
+        <material>Gazebo/DarkGrey</material>
+      </xacro:if>
+    </gazebo>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_support_caster)">
+    <gazebo reference="support_caster_link">
+      <mu1>0.05</mu1>
+      <mu2>0.05</mu2>
+      <kp>2000000.0</kp>
+      <kd>3000.0</kd>
+      <minDepth>0.004</minDepth>
+      <maxVel>0.0</maxVel>
+    </gazebo>
+
+    <gazebo reference="support_caster_rear_link">
+      <mu1>0.05</mu1>
+      <mu2>0.05</mu2>
+      <kp>2000000.0</kp>
+      <kd>3000.0</kd>
+      <minDepth>0.004</minDepth>
+      <maxVel>0.0</maxVel>
+    </gazebo>
+  </xacro:if>
+
+  <gazebo reference="base_link">
+    <xacro:if value="$(arg enable_gazebo_materials)">
+      <material>Gazebo/Blue</material>
+    </xacro:if>
+  </gazebo>
+</robot>

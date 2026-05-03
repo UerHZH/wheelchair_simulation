@@ -4,7 +4,7 @@
       M: 60.0
       m: 4.0
       R: 0.15
-      L: 0.22
+      L: 0.30
       g: 9.8
       J_pitch: 5.4
       J_yaw: 8.0
@@ -13,7 +13,7 @@
       d: 0.5
 
     lqr:
-      Q: [20.0, 40.0, 420000.0, 26000.0, 100.0, 80.0]
+      Q: [17.46366988, 44.87581952, 442904.88113754, 25993.79072052, 86.70445128, 79.94132794]
       R: [6.0, 6.0]
 
     lqi:
@@ -23,7 +23,9 @@
       manual_integral_gains: [4.0, 60.0, 2.0]
 
     limits:
-      torque_max: 120.0
+      torque_max: 2000.0
+      wheel_velocity_max: 12.0
+      wheel_velocity_rate_max: 60.0
       velocity_max: 0.18
       position_error_max: 0.08
       pitch_error_max: 0.80
@@ -32,6 +34,7 @@
       yaw_rate_error_max: 0.9
       torque_rate_max: 250.0
       fall_lock_pitch_deg: 30.0
+      pitch_emergency_cut_deg: 38.0
       fall_brake_kv: 100.0
       fall_brake_torque_max: 25.0
       fall_brake_v_deadband: 0.01
@@ -40,9 +43,10 @@
 
     control:
       rate: 100.0
-      position_target_slew_rate: 0.03
-      yaw_target_slew_rate: 0.15
-      velocity_target_slew_rate: 0.22
+      backend: pybullet_balance
+      position_target_slew_rate: 0.02
+      yaw_target_slew_rate: 0.10
+      velocity_target_slew_rate: 0.08
       use_cmd_vel: true
       cmd_vel_timeout_sec: 2.0
       pitch_sign: 1.0
@@ -56,46 +60,98 @@
       auto_flip_cooldown_sec: 0.8
       fast_flip_pitch_deg: 8.0
       fast_flip_speed: 0.40
-      fall_recover_hold_sec: 0.8
-      balance_priority_pitch_deg: 3.0
-      balance_release_pitch_deg: 1.2
-      balance_release_pitch_rate: 0.30
+      fall_recover_hold_sec: 1.0
+      balance_priority_pitch_deg: 1.5
+      balance_release_pitch_deg: 1.0
+      balance_release_pitch_rate: 0.25
       recover_pitch_k: 0.7
       recover_pitch_rate_k: 0.06
       recover_sign: -1.0
-      recover_velocity_max: 0.12
-      recover_velocity_slew_rate: 0.50
-      recover_pitch_ref_k: 0.90
-      recover_pitch_rate_ref_k: 0.10
-      recover_pitch_ref_max_deg: 2.0
+      recover_velocity_max: 0.04
+      recover_velocity_slew_rate: 0.08
+      recover_pitch_ref_k: 0.35
+      recover_pitch_rate_ref_k: 0.03
+      recover_pitch_ref_max_deg: 0.35
       use_nonlinear_recover: true
-      recover_override_pitch_deg: 6.0
-      recover_pd_kp: 160.0
-      recover_pd_kd: 36.0
-      recover_pd_kv: 60.0
-      recover_high_speed_mps: 0.30
-      recover_high_speed_kv_scale: 2.0
-      outer_position_kp: 0.70
-      outer_velocity_to_accel_kp: 2.0
+      recover_override_pitch_deg: 10.0
+      recover_pd_kp: 35.0
+      recover_pd_kd: 8.0
+      recover_pd_kv: 10.0
+      recover_high_speed_mps: 0.22
+      recover_high_speed_kv_scale: 1.2
+      outer_position_kp: 0.35
+      outer_velocity_to_accel_kp: 1.0
       outer_velocity_to_accel_ki: 0.0
-      outer_velocity_integral_limit: 0.25
-      outer_accel_ref_max: 0.55
-      outer_accel_ref_slew_rate: 1.2
-      outer_yaw_kp: 0.80
-      yaw_rate_cmd_max: 0.20
-      motion_pitch_from_velocity_gain: 0.05
-      motion_pitch_from_accel_gain: 0.06
-      motion_pitch_ref_max_deg: 2.00
+      outer_velocity_integral_limit: 0.10
+      outer_accel_ref_max: 0.05
+      outer_accel_ref_slew_rate: 0.15
+      outer_yaw_kp: 0.50
+      yaw_rate_cmd_max: 0.10
+      motion_pitch_from_velocity_gain: 0.008
+      motion_pitch_from_accel_gain: 0.01
+      motion_pitch_ref_max_deg: 0.35
       motion_pitch_abort_deg: 7.00
-      stable_hold_sec: 1.00
-      creep_hold_sec: 1.50
-      creep_velocity_max: 0.02
-      creep_yaw_rate_max: 0.05
-      creep_pitch_limit_deg: 0.60
-      normal_pitch_limit_deg: 1.20
-      enable_normal_move: true
+      stable_hold_sec: 1.20
+      creep_hold_sec: 1.80
+      creep_velocity_max: 0.008
+      creep_yaw_rate_max: 0.03
+      creep_pitch_limit_deg: 0.25
+      normal_pitch_limit_deg: 0.60
+      enable_normal_move: false
       motion_position_deadband: 0.02
       motion_yaw_deadband_deg: 3.0
+
+    command:
+      cmd_vel_deadband: 0.004
+      cmd_vel_slew_rate: 0.01
+
+    velocity_regulator:
+      kp: 0.30
+      ki: 0.0
+      integral_limit: 0.05
+      accel_limit: 0.02
+
+    lean_mapping:
+      accel_to_pitch_gain: 0.025
+      pitch_ref_max_deg: 0.18
+      pitch_ref_slew_rate: 0.12
+
+    supervisory:
+      recover_pitch_deg: 3.0
+      recover_pitch_rate: 0.40
+      recover_hold_sec: 0.60
+      lean_track_enter_pitch_deg: 0.12
+      lean_track_exit_pitch_deg: 0.06
+
+    balance:
+      pitch_kp: 24.0
+      pitch_ki: 0.0
+      pitch_kd: 5.5
+      velocity_damping_k: 5.0
+      pitch_integral_limit: 0.05
+      pitch_integral_leak: 0.20
+      integrator_enable_pitch_deg: 6.0
+      integrator_enable_velocity: 0.20
+      linear_velocity_limit: 0.34
+      yaw_gain: 1.0
+      debug_log: true
+      recover_pitch_scale: 1.20
+      recover_pitch_limit_deg: 0.06
+      recover_linear_velocity_limit: 0.22
+
+    pybullet_balance:
+      pitch_gain: 22.0
+      pitch_rate_gain: 4.0
+      velocity_gain: 0.0
+      velocity_error_gain: -4.5
+      pitch_filter_tau: 0.03
+      pitch_rate_filter_tau: 0.10
+      velocity_filter_tau: 0.18
+      velocity_error_filter_tau: 0.12
+      yaw_gain: 1.0
+      effort_limit: 50.0
+      wheel_velocity_limit: 0.9
+      debug_log: true
 
     target:
       position: 0.0
@@ -106,7 +162,7 @@
     topics:
       imu: "/imu/data"
       odom: "/odom"
-      cmd_torque: "/cmd_torque"
+      cmd_wheel_vel: "/cmd_wheel_vel"
       target_pose: "/target_pose"
       cmd_vel: "/cmd_vel"
  

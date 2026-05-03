@@ -17,17 +17,37 @@ from launch.actions import (
     DeclareLaunchArgument,
     ExecuteProcess,
     IncludeLaunchDescription,
+    OpaqueFunction,
     RegisterEventHandler,
     SetEnvironmentVariable,
     TimerAction,
 )
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
-import launch.conditions
 import xacro
+
+
+MODEL_VARIANTS = {
+    'legacy': {
+        'xacro': 'wheelchair.urdf.xacro',
+        'model_subdir': 'wheelchair',
+        'model_name': 'wheelchair',
+        'initial_z': 0.45,
+        'wheel_radius': 0.15,
+        'wheel_track': 0.50,
+    },
+    'nav': {
+        'xacro': 'wheelchair_nav.urdf.xacro',
+        'model_subdir': 'wheelchair_nav',
+        'model_name': 'wheelchair_nav',
+        'initial_z': 0.42,
+        'wheel_radius': 0.15,
+        'wheel_track': 0.50,
+    },
+}
 
 
 def _has_library(lib_name: str) -> bool:
@@ -49,10 +69,8 @@ def _strip_xml_comments(node):
         child.unlink()
 
 
-def _robot_description_xml(
-    xacro_file: str,
-    controllers_file: str,
-) -> str:
+
+def _robot_description_xml(xacro_file: str, controllers_file: str) -> str:
     doc = xacro.process_file(
         xacro_file,
         mappings={
@@ -62,6 +80,7 @@ def _robot_description_xml(
     )
     _strip_xml_comments(doc)
     return doc.documentElement.toxml()
+
 
 
 def _runtime_world_path(base_world_file: str, model_template_file: str, controllers_file: str) -> str:
@@ -87,6 +106,261 @@ def _runtime_world_path(base_world_file: str, model_template_file: str, controll
     return runtime_world_path
 
 
+
+def _as_bool(value: str) -> bool:
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+
+def _launch_setup(context, *args, **kwargs):
+    model_variant = LaunchConfiguration('model_variant').perform(context)
+    if model_variant not in MODEL_VARIANTS:
+        raise RuntimeError(
+            f'Unsupported model_variant: {model_variant}. '
+            f'Expected one of: {", ".join(MODEL_VARIANTS.keys())}'
+        )
+
+    variant = MODEL_VARIANTS[model_variant]
+
+    run_lqr_enabled = _as_bool(LaunchConfiguration('run_lqr').perform(context))
+    run_cascade_enabled = _as_bool(LaunchConfiguration('run_cascade').perform(context))
+    use_target_sender_enabled = _as_bool(LaunchConfiguration('use_target_sender').perform(context))
+    use_ekf_odom_enabled = _as_bool(LaunchConfiguration('use_ekf_odom').perform(context))
+    gazebo_gui_enabled = _as_bool(LaunchConfiguration('gazebo_gui').perform(context))
+    run_rviz_enabled = _as_bool(LaunchConfiguration('run_rviz').perform(context))
+    gazebo_software_rendering_enabled = _as_bool(
+        LaunchConfiguration('gazebo_software_rendering').perform(context)
+    )
+    gazebo_verbose_value = LaunchConfiguration('gazebo_verbose').perform(context)
+    world_file_override = LaunchConfiguration('world_file').perform(context).strip()
+
+    run_control = run_lqr_enabled or run_cascade_enabled or model_variant == 'nav'
+
+    pkg_share = get_package_share_directory('wheelchair_gazebo_sim')
+    controllers_file = os.path.join(pkg_share, 'config', 'controllers.yaml')
+    base_world = os.path.join(pkg_share, 'worlds', 'wheelchair_world.sdf')
+    rviz_config = os.path.join(pkg_share, 'rviz', 'wheelchair.rviz')
+    gzclient_home = f'/tmp/wheelchair_gazebo_gui_home_{os.getpid()}'
+    os.makedirs(os.path.join(gzclient_home, '.gazebo'), exist_ok=True)
+
+    xacro_file = os.path.join(pkg_share, 'urdf', variant['xacro'])
+    model_template = os.path.join(pkg_share, 'models', variant['model_subdir'], 'model.sdf.in')
+    world_path = world_file_override or _runtime_world_path(base_world, model_template, controllers_file)
+    robot_description = _robot_description_xml(xacro_file, controllers_file)
+
+    gzserver = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource([
+            PathJoinSubstitution([
+                FindPackageShare('gazebo_ros'),
+                'launch', 'gzserver.launch.py',
+            ])
+        ]),
+        launch_arguments={
+            'pause': 'false' if run_control else 'true',
+            'world': world_path,
+            'verbose': gazebo_verbose_value,
+        }.items(),
+    )
+
+    actions = [gzserver]
+
+    if gazebo_gui_enabled:
+        gzclient_env = {
+            'HOME': gzclient_home,
+            'GAZEBO_MODEL_DATABASE_URI': '',
+        }
+        if gazebo_software_rendering_enabled:
+            gzclient_env.update({
+                'LIBGL_ALWAYS_SOFTWARE': '1',
+                'QT_XCB_GL_INTEGRATION': 'none',
+            })
+
+        gzclient = ExecuteProcess(
+            cmd=['gzclient'],
+            output='screen',
+            additional_env=gzclient_env,
+        )
+        actions.append(TimerAction(period=2.0, actions=[gzclient]))
+
+    robot_state_publisher = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        output='screen',
+        parameters=[{
+            'robot_description': robot_description,
+            'use_sim_time': True,
+        }],
+    )
+    actions.append(robot_state_publisher)
+
+    static_joint_pub = Node(
+        package='wheelchair_gazebo_sim',
+        executable='publish_joint_states',
+        output='screen',
+        parameters=[{
+            'rate': 20.0,
+        }],
+    )
+
+    if not run_control:
+        actions.append(TimerAction(period=2.0, actions=[static_joint_pub]))
+    else:
+        js_broadcaster = Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=[
+                'joint_state_broadcaster',
+                '--controller-manager', '/controller_manager',
+                '--controller-manager-timeout', '120',
+                '--switch-timeout', '120',
+            ],
+            output='screen',
+        )
+
+        velocity_ctrl = Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=[
+                'velocity_controller',
+                '--controller-manager', '/controller_manager',
+                '--controller-manager-timeout', '120',
+                '--switch-timeout', '120',
+            ],
+            output='screen',
+        )
+
+        velocity_bridge = Node(
+            package='wheelchair_gazebo_sim',
+            executable='velocity_bridge',
+            output='screen',
+            respawn=True,
+            respawn_delay=1.0,
+            parameters=[{
+                'wheel_radius': variant['wheel_radius'],
+                'wheel_track': variant['wheel_track'],
+                'odom_frame': 'odom',
+                'base_frame': 'base_link',
+                'publish_tf': not use_ekf_odom_enabled,
+                'use_sim_time': True,
+            }],
+        )
+
+        cmd_vel_bridge = Node(
+            package='wheelchair_gazebo_sim',
+            executable='cmd_vel_bridge',
+            output='screen',
+            respawn=True,
+            respawn_delay=1.0,
+            parameters=[{
+                'wheel_radius': variant['wheel_radius'],
+                'wheel_track': variant['wheel_track'],
+                'use_sim_time': True,
+            }],
+        )
+
+        on_velocity_ctrl_exit = [velocity_bridge]
+
+        if model_variant == 'nav':
+            on_velocity_ctrl_exit.append(cmd_vel_bridge)
+
+        if run_lqr_enabled or run_cascade_enabled:
+            episode_reset_manager = Node(
+                package='wheelchair_gazebo_sim',
+                executable='episode_reset_manager',
+                output='screen',
+                respawn=True,
+                respawn_delay=1.0,
+                parameters=[{
+                    'model_name': variant['model_name'],
+                    'reference_frame': 'world',
+                    'initial_x': 0.0,
+                    'initial_y': 0.0,
+                    'initial_z': variant['initial_z'],
+                    'initial_roll_deg': 0.0,
+                    'initial_pitch_deg': 0.0,
+                    'initial_yaw_deg': 0.0,
+                    'use_sim_time': True,
+                }],
+            )
+            on_velocity_ctrl_exit.append(episode_reset_manager)
+
+        if (run_lqr_enabled or run_cascade_enabled) and use_target_sender_enabled:
+            target_sender = Node(
+                package='wheelchair_gazebo_sim',
+                executable='target_sender',
+                output='screen',
+                parameters=[{
+                    'position': LaunchConfiguration('target_pos'),
+                    'yaw': LaunchConfiguration('target_yaw'),
+                    'use_sim_time': True,
+                }],
+            )
+            on_velocity_ctrl_exit.append(target_sender)
+
+        actions.extend([
+            TimerAction(period=3.0, actions=[js_broadcaster]),
+            RegisterEventHandler(
+                event_handler=OnProcessExit(
+                    target_action=js_broadcaster,
+                    on_exit=[velocity_ctrl],
+                )
+            ),
+            RegisterEventHandler(
+                event_handler=OnProcessExit(
+                    target_action=velocity_ctrl,
+                    on_exit=on_velocity_ctrl_exit,
+                )
+            ),
+        ])
+
+        if run_lqr_enabled:
+            lqr_controller = Node(
+                package='wheelchair_lqr_control',
+                executable='lqr_controller',
+                output='screen',
+                parameters=[
+                    PathJoinSubstitution([
+                        FindPackageShare('wheelchair_lqr_control'),
+                        'config',
+                        'lqr_params.yaml',
+                    ]),
+                    {'use_sim_time': True},
+                ],
+            )
+            actions.append(TimerAction(period=4.0, actions=[lqr_controller]))
+
+        if run_cascade_enabled:
+            cascade_controller = Node(
+                package='wheelchair_cascade_control',
+                executable='cascade_controller',
+                output='screen',
+                respawn=True,
+                respawn_delay=1.0,
+                parameters=[
+                    PathJoinSubstitution([
+                        FindPackageShare('wheelchair_cascade_control'),
+                        'config',
+                        'cascade_params.yaml',
+                    ]),
+                    {'use_sim_time': True},
+                ],
+            )
+            actions.append(TimerAction(period=4.0, actions=[cascade_controller]))
+
+    if run_rviz_enabled:
+        rviz2 = Node(
+            package='rviz2',
+            executable='rviz2',
+            arguments=['-d', rviz_config],
+            output='screen',
+            parameters=[{'use_sim_time': True}],
+        )
+        actions.append(TimerAction(period=2.0, actions=[rviz2]))
+
+    return actions
+
+
+
 def generate_launch_description():
     if not _has_library('libgazebo_ros2_control.so'):
         raise RuntimeError(
@@ -94,36 +368,10 @@ def generate_launch_description():
             'Install it with: sudo apt install ros-humble-gazebo-ros2-control'
         )
 
-    run_lqr = LaunchConfiguration('run_lqr')
-    run_cascade = LaunchConfiguration('run_cascade')
-    use_target_sender = LaunchConfiguration('use_target_sender')
-    target_pos = LaunchConfiguration('target_pos')
-    target_yaw = LaunchConfiguration('target_yaw')
-    world_file = LaunchConfiguration('world_file')
-    gazebo_gui = LaunchConfiguration('gazebo_gui')
-    run_rviz = LaunchConfiguration('run_rviz')
-    gazebo_verbose = LaunchConfiguration('gazebo_verbose')
-    gazebo_software_rendering = LaunchConfiguration('gazebo_software_rendering')
-    rmw_implementation = LaunchConfiguration('rmw_implementation')
-    ros_localhost_only = LaunchConfiguration('ros_localhost_only')
-    run_control_expr = PythonExpression([
-        '"true" if ("', run_lqr, '" == "true" or "', run_cascade, '" == "true") else "false"'
-    ])
-    pause_without_control = PythonExpression([
-        '"false" if ("', run_lqr, '" == "true" or "', run_cascade, '" == "true") else "true"'
-    ])
-
-    pkg_share = get_package_share_directory('wheelchair_gazebo_sim')
-    xacro_file = os.path.join(pkg_share, 'urdf', 'wheelchair.urdf.xacro')
-    controllers_file = os.path.join(pkg_share, 'config', 'controllers.yaml')
-    base_world = '/usr/share/gazebo-11/worlds/empty.world'
-    model_template = os.path.join(pkg_share, 'models', 'wheelchair', 'model.sdf.in')
-    default_world = _runtime_world_path(base_world, model_template, controllers_file)
-    rviz_config = os.path.join(pkg_share, 'rviz', 'wheelchair.rviz')
-    gzclient_home = f'/tmp/wheelchair_gazebo_gui_home_{os.getpid()}'
-    os.makedirs(os.path.join(gzclient_home, '.gazebo'), exist_ok=True)
-
     declare_args = [
+        DeclareLaunchArgument(
+            'model_variant', default_value='legacy',
+            description='机器人模型变体：legacy=平衡轮椅，nav=导航轮椅'),
         DeclareLaunchArgument(
             'run_lqr', default_value='false',
             description='是否同时启动 LQR 控制器'),
@@ -140,8 +388,11 @@ def generate_launch_description():
             'use_target_sender', default_value='false',
             description='是否启动内置 target_sender 持续发布 /target_pose'),
         DeclareLaunchArgument(
-            'world_file', default_value=default_world,
-            description='Gazebo 世界文件路径'),
+            'use_ekf_odom', default_value='false',
+            description='是否由 EKF 发布 odom->base_link TF'),
+        DeclareLaunchArgument(
+            'world_file', default_value='',
+            description='Gazebo 世界文件路径；留空时按 model_variant 自动生成'),
         DeclareLaunchArgument(
             'gazebo_gui', default_value='true',
             description='是否启用 Gazebo 图形界面'),
@@ -162,226 +413,20 @@ def generate_launch_description():
             description='是否仅使用本机回环网络（1=是，0=否）'),
     ]
 
-    robot_description = _robot_description_xml(xacro_file, controllers_file)
-
-    gzserver = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource([
-            PathJoinSubstitution([
-                FindPackageShare('gazebo_ros'),
-                'launch', 'gzserver.launch.py',
-            ])
-        ]),
-        launch_arguments={
-            'pause': pause_without_control,
-            'world': world_file,
-            'verbose': gazebo_verbose,
-        }.items(),
-    )
-
-    gzclient_hw = ExecuteProcess(
-        cmd=['gzclient'],
-        output='screen',
-        additional_env={
-            'HOME': gzclient_home,
-            'GAZEBO_MODEL_DATABASE_URI': '',
-        },
-        condition=launch.conditions.IfCondition(
-            PythonExpression([
-                '"true" if "', gazebo_gui, '" == "true" and "',
-                gazebo_software_rendering, '" != "true" else "false"'
-            ])
-        ),
-    )
-
-    gzclient_sw = ExecuteProcess(
-        cmd=['gzclient'],
-        output='screen',
-        additional_env={
-            'HOME': gzclient_home,
-            'GAZEBO_MODEL_DATABASE_URI': '',
-            'LIBGL_ALWAYS_SOFTWARE': '1',
-            'QT_XCB_GL_INTEGRATION': 'none',
-        },
-        condition=launch.conditions.IfCondition(
-            PythonExpression([
-                '"true" if "', gazebo_gui, '" == "true" and "',
-                gazebo_software_rendering, '" == "true" else "false"'
-            ])
-        ),
-    )
-
-    robot_state_publisher = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        output='screen',
-        parameters=[{
-            'robot_description': robot_description,
-            'use_sim_time': True,
-        }],
-    )
-
-    js_broadcaster = Node(
-        package='controller_manager',
-        executable='spawner',
-        arguments=[
-            'joint_state_broadcaster',
-            '--controller-manager', '/controller_manager',
-            '--controller-manager-timeout', '120',
-            '--switch-timeout', '120',
-        ],
-        output='screen',
-        condition=launch.conditions.IfCondition(run_control_expr),
-    )
-
-    effort_ctrl = Node(
-        package='controller_manager',
-        executable='spawner',
-        arguments=[
-            'effort_controller',
-            '--controller-manager', '/controller_manager',
-            '--controller-manager-timeout', '120',
-            '--switch-timeout', '120',
-        ],
-        output='screen',
-        condition=launch.conditions.IfCondition(run_control_expr),
-    )
-
-    torque_bridge = Node(
-        package='wheelchair_gazebo_sim',
-        executable='torque_bridge',
-        output='screen',
-        respawn=True,
-        respawn_delay=1.0,
-        parameters=[{
-            'wheel_radius': 0.15,
-            'wheel_track': 0.50,
-            'odom_frame': 'odom',
-            'base_frame': 'base_link',
-            'use_sim_time': True,
-        }],
-        condition=launch.conditions.IfCondition(run_control_expr),
-    )
-
-    static_joint_pub = Node(
-        package='wheelchair_gazebo_sim',
-        executable='publish_joint_states',
-        output='screen',
-        parameters=[{
-            'rate': 20.0,
-        }],
-        condition=launch.conditions.UnlessCondition(run_control_expr),
-    )
-
-    rviz2 = Node(
-        package='rviz2',
-        executable='rviz2',
-        arguments=['-d', rviz_config],
-        output='screen',
-        parameters=[{'use_sim_time': True}],
-        condition=launch.conditions.IfCondition(run_rviz),
-    )
-
-    lqr_controller = Node(
-        package='wheelchair_lqr_control',
-        executable='lqr_controller',
-        output='screen',
-        parameters=[
-            PathJoinSubstitution([
-                FindPackageShare('wheelchair_lqr_control'),
-                'config',
-                'lqr_params.yaml',
-            ]),
-            {'use_sim_time': True},
-        ],
-        condition=launch.conditions.IfCondition(run_lqr),
-    )
-
-    cascade_controller = Node(
-        package='wheelchair_cascade_control',
-        executable='cascade_controller',
-        output='screen',
-        respawn=True,
-        respawn_delay=1.0,
-        parameters=[
-            PathJoinSubstitution([
-                FindPackageShare('wheelchair_cascade_control'),
-                'config',
-                'cascade_params.yaml',
-            ]),
-            {'use_sim_time': True},
-        ],
-        condition=launch.conditions.IfCondition(run_cascade),
-    )
-
-    target_sender = Node(
-        package='wheelchair_gazebo_sim',
-        executable='target_sender',
-        output='screen',
-        parameters=[{
-            'position': target_pos,
-            'yaw': target_yaw,
-            'use_sim_time': True,
-        }],
-        condition=launch.conditions.IfCondition(
-            PythonExpression([
-                '"true" if (("', run_lqr, '" == "true" or "', run_cascade, '" == "true") and "',
-                use_target_sender, '" == "true") else "false"'
-            ])
-        ),
-    )
-
-    js_broadcaster_delayed = TimerAction(period=3.0, actions=[js_broadcaster])
-
-    effort_ctrl_delayed = RegisterEventHandler(
-        event_handler=OnProcessExit(
-            target_action=js_broadcaster,
-            on_exit=[effort_ctrl],
-        )
-    )
-
-    lqr_stack_delayed = RegisterEventHandler(
-        event_handler=OnProcessExit(
-            target_action=effort_ctrl,
-            on_exit=[torque_bridge, target_sender],
-        )
-    )
-
-    rviz_delayed = TimerAction(period=2.0, actions=[rviz2])
-    static_joint_pub_delayed = TimerAction(period=2.0, actions=[static_joint_pub])
-    lqr_controller_delayed = TimerAction(
-        period=4.0,
-        actions=[lqr_controller],
-        condition=launch.conditions.IfCondition(run_lqr),
-    )
-    cascade_controller_delayed = TimerAction(
-        period=4.0,
-        actions=[cascade_controller],
-        condition=launch.conditions.IfCondition(run_cascade),
-    )
-
     return LaunchDescription(
         declare_args + [
             SetEnvironmentVariable(
                 name='RMW_IMPLEMENTATION',
-                value=rmw_implementation,
+                value=LaunchConfiguration('rmw_implementation'),
             ),
             SetEnvironmentVariable(
                 name='ROS_LOCALHOST_ONLY',
-                value=ros_localhost_only,
+                value=LaunchConfiguration('ros_localhost_only'),
             ),
             SetEnvironmentVariable(
                 name='GAZEBO_LOG_PATH',
                 value='/tmp',
             ),
-            gzserver,
-            TimerAction(period=2.0, actions=[gzclient_hw, gzclient_sw]),
-            robot_state_publisher,
-            static_joint_pub_delayed,
-            js_broadcaster_delayed,
-            effort_ctrl_delayed,
-            lqr_stack_delayed,
-            lqr_controller_delayed,
-            cascade_controller_delayed,
-            rviz_delayed,
+            OpaqueFunction(function=_launch_setup),
         ]
     )

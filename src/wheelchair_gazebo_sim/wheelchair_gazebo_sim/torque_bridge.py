@@ -23,6 +23,7 @@ from geometry_msgs.msg import Wrench, Quaternion, TransformStamped
 from sensor_msgs.msg import JointState, Imu
 from nav_msgs.msg import Odometry
 from std_msgs.msg import Float64MultiArray
+from std_srvs.srv import Empty
 from tf2_ros import TransformBroadcaster
 
 
@@ -49,14 +50,7 @@ class TorqueBridge(Node):
         )
 
         # ---- 里程计状态 ----
-        self.x = 0.0
-        self.y = 0.0
-        self.yaw = 0.0
-        self.left_vel = 0.0
-        self.right_vel = 0.0
-        self.last_time = self.get_clock().now()
-        self.pitch = 0.0
-        self.roll = 0.0
+        self._reset_state()
 
         # ---- 发布器 ----
         self.effort_pub = self.create_publisher(
@@ -71,6 +65,7 @@ class TorqueBridge(Node):
             JointState, '/joint_states', self._joint_cb, 10)
         self.imu_sub = self.create_subscription(
             Imu, '/imu/data', self._imu_cb, 10)
+        self.reset_srv = self.create_service(Empty, '~/reset_episode', self._handle_reset_episode)
 
         # ---- 里程计定时器 ----
         odom_rate = self.get_parameter('odom_rate').value
@@ -79,6 +74,23 @@ class TorqueBridge(Node):
         self.get_logger().info(
             f'力矩桥接已启动  R={self.R}m  d={self.d}m  '
             f'odom_frame={self.odom_frame}  base_frame={self.base_frame}')
+
+    # ------------------------------------------------------------------
+    def _reset_state(self):
+        self.x = 0.0
+        self.y = 0.0
+        self.yaw = 0.0
+        self.left_vel = 0.0
+        self.right_vel = 0.0
+        self.last_time = self.get_clock().now()
+        self.pitch = 0.0
+        self.roll = 0.0
+
+    # ------------------------------------------------------------------
+    def _handle_reset_episode(self, _request, response):
+        self._reset_state()
+        self.get_logger().info('已重置 torque_bridge 内部状态')
+        return response
 
     # ------------------------------------------------------------------
     def _torque_cb(self, msg: Wrench):

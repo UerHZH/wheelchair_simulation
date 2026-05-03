@@ -3,7 +3,7 @@
 Cascade controller for two-wheeled self-balancing wheelchair.
 
 Control chain:
-  position error -> velocity reference -> pitch reference -> torque command
+  position error -> velocity reference -> pitch reference -> wheel velocity command
 """
 
 import math
@@ -11,11 +11,12 @@ from typing import Tuple
 
 import numpy as np
 import rclpy
-from geometry_msgs.msg import PoseStamped, Twist, Wrench
+from geometry_msgs.msg import PoseStamped, Twist
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Imu
+from std_msgs.msg import Float64MultiArray
 
 
 def clamp(v: float, lo: float, hi: float) -> float:
@@ -102,13 +103,13 @@ class CascadeController(Node):
         self.create_subscription(Odometry, self.topic_odom, self._odom_cb, 20)
         self.create_subscription(PoseStamped, self.topic_target, self._target_cb, 20)
         self.create_subscription(Twist, self.topic_cmd_vel, self._cmd_vel_cb, 20)
-        self.cmd_pub = self.create_publisher(Wrench, self.topic_cmd_torque, 20)
+        self.cmd_pub = self.create_publisher(Float64MultiArray, self.topic_cmd_wheel_vel, 20)
 
         self.create_timer(1.0 / self.rate_hz, self._control_loop)
 
         self.get_logger().info('Cascade controller started')
         self.get_logger().info(
-            f'limits torque={self.torque_max:.1f}, torque_rate={self.torque_rate_max:.1f}, '
+            f'limits wheel_velocity={self.wheel_velocity_max:.1f}, wheel_velocity_rate={self.wheel_velocity_rate_max:.1f}, '
             f'velocity={self.velocity_max:.3f}'
         )
 
@@ -119,6 +120,7 @@ class CascadeController(Node):
         self.declare_parameter('control.pitch_sign', 1.0)
         self.declare_parameter('control.drive_sign', 1.0)
         self.declare_parameter('control.odom_velocity_sign', 1.0)
+        self.declare_parameter('control.output_sign', 1.0)
         self.declare_parameter('control.fall_recover_hold_sec', 0.8)
         self.declare_parameter('control.opposite_motion_hold_sec', 0.35)
         self.declare_parameter('control.auto_flip_drive_sign', True)
@@ -129,6 +131,10 @@ class CascadeController(Node):
 
         self.declare_parameter('limits.torque_max', 120.0)
         self.declare_parameter('limits.torque_rate_max', 250.0)
+        self.declare_parameter('limits.wheel_radius', 0.15)
+        self.declare_parameter('limits.wheel_track', 0.5)
+        self.declare_parameter('limits.wheel_velocity_max', 30.0)
+        self.declare_parameter('limits.wheel_velocity_rate_max', 250.0)
         self.declare_parameter('limits.velocity_max', 0.25)
         self.declare_parameter('limits.position_err_max', 0.4)
         self.declare_parameter('limits.pitch_ref_max_deg', 4.0)
@@ -186,7 +192,7 @@ class CascadeController(Node):
         self.declare_parameter('topics.odom', '/odom')
         self.declare_parameter('topics.target_pose', '/target_pose')
         self.declare_parameter('topics.cmd_vel', '/cmd_vel')
-        self.declare_parameter('topics.cmd_torque', '/cmd_torque')
+        self.declare_parameter('topics.cmd_wheel_vel', '/cmd_wheel_vel')
 
     def _load_params(self):
         self.rate_hz = float(self.get_parameter('control.rate_hz').value)
@@ -194,6 +200,7 @@ class CascadeController(Node):
         self.cmd_vel_timeout_sec = float(self.get_parameter('control.cmd_vel_timeout_sec').value)
         self.pitch_sign = 1.0 if float(self.get_parameter('control.pitch_sign').value) >= 0.0 else -1.0
         self.drive_sign = 1.0 if float(self.get_parameter('control.drive_sign').value) >= 0.0 else -1.0
+        self.output_sign = 1.0 if float(self.get_parameter('control.output_sign').value) >= 0.0 else -1.0
         self.odom_velocity_sign = (
             1.0 if float(self.get_parameter('control.odom_velocity_sign').value) >= 0.0 else -1.0
         )
@@ -207,6 +214,10 @@ class CascadeController(Node):
 
         self.torque_max = float(self.get_parameter('limits.torque_max').value)
         self.torque_rate_max = float(self.get_parameter('limits.torque_rate_max').value)
+        self.wheel_radius = float(self.get_parameter('limits.wheel_radius').value)
+        self.wheel_track = float(self.get_parameter('limits.wheel_track').value)
+        self.wheel_velocity_max = float(self.get_parameter('limits.wheel_velocity_max').value)
+        self.wheel_velocity_rate_max = float(self.get_parameter('limits.wheel_velocity_rate_max').value)
         self.velocity_max = float(self.get_parameter('limits.velocity_max').value)
         self.position_err_max = float(self.get_parameter('limits.position_err_max').value)
         self.pitch_ref_max = math.radians(float(self.get_parameter('limits.pitch_ref_max_deg').value))
@@ -267,7 +278,7 @@ class CascadeController(Node):
         self.topic_odom = str(self.get_parameter('topics.odom').value)
         self.topic_target = str(self.get_parameter('topics.target_pose').value)
         self.topic_cmd_vel = str(self.get_parameter('topics.cmd_vel').value)
-        self.topic_cmd_torque = str(self.get_parameter('topics.cmd_torque').value)
+        self.topic_cmd_wheel_vel = str(self.get_parameter('topics.cmd_wheel_vel').value)
 
     def _imu_cb(self, msg: Imu):
         self.roll, pitch_raw, yaw_from_imu = quat_to_euler(
@@ -320,23 +331,29 @@ class CascadeController(Node):
                 self.opposite_motion_timer = 0.0
             self.get_logger().info(f'mode -> {mode}')
 
-    def _publish_zero_torque(self):
-        cmd = Wrench()
-        cmd.torque.x = 0.0
-        cmd.torque.y = 0.0
+    def _publish_wheel_velocity(self, left: float, right: float):
+        cmd = Float64MultiArray()
+        cmd.data = [float(left), float(right)]
         self.cmd_pub.publish(cmd)
 
-    def _publish_fall_brake_torque(self):
+    def _publish_zero_wheel_velocity(self):
+        self._publish_wheel_velocity(0.0, 0.0)
+
+    def _publish_fall_brake_velocity(self):
         v_for_brake = self.v
         if abs(v_for_brake) < self.fall_brake_v_deadband:
             brake = 0.0
         else:
-            brake = -self.fall_brake_kv * v_for_brake
-            brake = clamp(brake, -self.fall_brake_torque_max, self.fall_brake_torque_max)
-        cmd = Wrench()
-        cmd.torque.x = float(brake)
-        cmd.torque.y = float(brake)
-        self.cmd_pub.publish(cmd)
+            brake = -self.fall_brake_kv * v_for_brake / max(self.wheel_radius, 1e-6)
+            brake = clamp(brake, -self.wheel_velocity_max, self.wheel_velocity_max)
+        self._publish_wheel_velocity(brake, brake)
+
+    def _body_to_wheel_velocity(self, linear_velocity: float, yaw_rate: float) -> Tuple[float, float]:
+        linear_velocity *= self.output_sign
+        yaw_rate *= self.output_sign
+        left = (linear_velocity - 0.5 * self.wheel_track * yaw_rate) / max(self.wheel_radius, 1e-6)
+        right = (linear_velocity + 0.5 * self.wheel_track * yaw_rate) / max(self.wheel_radius, 1e-6)
+        return left, right
 
     def _slew(self, current: float, target: float, rate: float, dt: float) -> float:
         step = max(rate, 0.0) * dt
@@ -410,7 +427,7 @@ class CascadeController(Node):
                     f'a_ref={self.accel_ref:.3f} pitch_ref={math.degrees(self.pitch_ref):.2f}deg '
                     f'cmd_v={self.cmd_v:.3f} drive_sign={self.drive_sign:+.0f} '
                     f'pitch_sign={self.pitch_sign:+.0f} out_sign={self.balance_output_sign:+.0f} '
-                    'torque output forced to brake'
+                    'wheel velocity output forced to brake'
                 )
             self.fall_latched = True
 
@@ -435,7 +452,7 @@ class CascadeController(Node):
             self.u_l_prev = 0.0
             self.u_r_prev = 0.0
             self._set_mode('balance_only')
-            self._publish_fall_brake_torque()
+            self._publish_fall_brake_velocity()
 
             if self.fall_recover_timer >= self.fall_recover_hold_sec:
                 self.fall_latched = False
@@ -541,7 +558,7 @@ class CascadeController(Node):
                 self.int_vel = 0.0
                 self.int_v = 0.0
                 if not flipped:
-                    self._publish_zero_torque()
+                    self._publish_zero_wheel_velocity()
                 return
 
         # Balance-only recentering: avoid long-term integrator drift when vehicle is near upright.
@@ -556,11 +573,11 @@ class CascadeController(Node):
             self.int_vel = 0.0
             self.int_v *= 0.98
 
-        # emergency: if already beyond recoverable tilt, cut torque to avoid dragging.
+        # emergency: if already beyond recoverable tilt, cut wheel velocity to avoid dragging.
         if pitch_abs > self.pitch_emergency_cut:
             self.fall_latched = True
             self.fall_recover_timer = 0.0
-            self._publish_zero_torque()
+            self._publish_zero_wheel_velocity()
             return
 
         # velocity -> acceleration reference -> pitch reference
@@ -582,55 +599,51 @@ class CascadeController(Node):
             pitch_cmd = self.pitch_bias
         self.pitch_ref = pitch_cmd
 
-        # balance loop torque sum
+        # balance loop body linear velocity command
         theta_err = self.pitch_ref - self.pitch
-        if abs(self.u_l_prev) < 0.95 * self.torque_max and abs(self.u_r_prev) < 0.95 * self.torque_max:
+        if abs(self.u_l_prev) < 0.95 * self.wheel_velocity_max and abs(self.u_r_prev) < 0.95 * self.wheel_velocity_max:
             self.int_theta += theta_err * dt
             self.int_theta = clamp(self.int_theta, -self.int_theta_limit, self.int_theta_limit)
         leak = clamp(self.int_theta_leak, 0.0, 5.0)
         self.int_theta *= max(0.0, 1.0 - leak * dt)
         v_damp_err = clamp(self.v - self.v_ref, -self.velocity_max, self.velocity_max)
-        torque_sum_core = (
+        linear_velocity_core = (
             self.kp_theta * theta_err
             + self.kd_theta * (0.0 - self.pitch_rate)
             + self.ki_theta * self.int_theta
             + (-self.kp_velocity_damp * v_damp_err)
         )
-        torque_sum = self.balance_output_sign * torque_sum_core
+        linear_velocity_cmd = self.balance_output_sign * linear_velocity_core
 
-        # yaw loop torque diff
+        # yaw loop body yaw-rate command
         yaw_rate_err = self.yaw_rate_ref - self.yaw_rate
-        if abs(self.u_l_prev) < 0.95 * self.torque_max and abs(self.u_r_prev) < 0.95 * self.torque_max:
+        if abs(self.u_l_prev) < 0.95 * self.wheel_velocity_max and abs(self.u_r_prev) < 0.95 * self.wheel_velocity_max:
             self.int_yaw_rate += yaw_rate_err * dt
             self.int_yaw_rate = clamp(self.int_yaw_rate, -self.int_yaw_rate_limit, self.int_yaw_rate_limit)
         self.int_yaw_rate *= max(0.0, 1.0 - leak * dt)
-        torque_diff = self.kp_yaw_rate * yaw_rate_err + self.ki_yaw_rate * self.int_yaw_rate
+        yaw_rate_cmd = self.kp_yaw_rate * yaw_rate_err + self.ki_yaw_rate * self.int_yaw_rate
 
-        u_l = torque_sum + torque_diff
-        u_r = torque_sum - torque_diff
+        u_l, u_r = self._body_to_wheel_velocity(linear_velocity_cmd, yaw_rate_cmd)
 
-        # torque rate limit
-        du_max = self.torque_rate_max / self.rate_hz
+        # wheel velocity rate limit
+        du_max = self.wheel_velocity_rate_max / self.rate_hz
         u_l = self.u_l_prev + clamp(u_l - self.u_l_prev, -du_max, du_max)
         u_r = self.u_r_prev + clamp(u_r - self.u_r_prev, -du_max, du_max)
 
-        # torque clamp
-        u_l = clamp(u_l, -self.torque_max, self.torque_max)
-        u_r = clamp(u_r, -self.torque_max, self.torque_max)
+        # wheel velocity clamp
+        u_l = clamp(u_l, -self.wheel_velocity_max, self.wheel_velocity_max)
+        u_r = clamp(u_r, -self.wheel_velocity_max, self.wheel_velocity_max)
         self.u_l_prev = u_l
         self.u_r_prev = u_r
 
-        cmd = Wrench()
-        cmd.torque.x = float(u_l)
-        cmd.torque.y = float(u_r)
-        self.cmd_pub.publish(cmd)
+        self._publish_wheel_velocity(u_l, u_r)
 
         self._log_counter = getattr(self, '_log_counter', 0) + 1
         if self._log_counter % int(self.rate_hz) == 0:
             self.get_logger().info(
                 f'mode={self.mode} p={self.x:.3f} v={self.v:.3f}(raw={self.v_raw:.3f})/{self.v_ref:.3f} '
                 f'theta={math.degrees(self.pitch):.2f}/{math.degrees(self.pitch_ref):.2f} '
-                f'tau={u_l:.2f},{u_r:.2f}'
+                f'wheel_vel={u_l:.2f},{u_r:.2f}'
             )
 
 
