@@ -1,0 +1,15 @@
+[0.459s] Invoking command in '/home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup': AMENT_PREFIX_PATH=/home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim:${AMENT_PREFIX_PATH} PYTHONPATH=/home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/lib/python3.10/site-packages:/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim:/home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/build --no-deps symlink_data
+[0.651s] running develop
+[0.774s] running egg_info
+[0.774s] writing wheelchair_nav_bringup.egg-info/PKG-INFO
+[0.774s] writing dependency_links to wheelchair_nav_bringup.egg-info/dependency_links.txt
+[0.774s] writing requirements to wheelchair_nav_bringup.egg-info/requires.txt
+[0.774s] writing top-level names to wheelchair_nav_bringup.egg-info/top_level.txt
+[0.775s] reading manifest file 'wheelchair_nav_bringup.egg-info/SOURCES.txt'
+[0.776s] writing manifest file 'wheelchair_nav_bringup.egg-info/SOURCES.txt'
+[0.777s] running build_ext
+[0.777s] Creating /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/lib/python3.10/site-packages/wheelchair-nav-bringup.egg-link (link to .)
+[0.778s] 
+[0.778s] Installed /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup
+[0.778s] running symlink_data
+[0.801s] Invoked command in '/home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup' returned '0': AMENT_PREFIX_PATH=/home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim:${AMENT_PREFIX_PATH} PYTHONPATH=/home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/lib/python3.10/site-packages:/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim:/home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/build --no-deps symlink_data

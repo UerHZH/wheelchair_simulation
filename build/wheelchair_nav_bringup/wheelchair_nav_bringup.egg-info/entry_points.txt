@@ -1,0 +1,3 @@
+[console_scripts]
+gps_initialpose_bridge = wheelchair_nav_bringup.gps_initialpose_bridge:main
+

@@ -1,0 +1,420 @@
+[0.000000] (-) TimerEvent: {}
+[0.000361] (wheelchair_cascade_control) JobQueued: {'identifier': 'wheelchair_cascade_control', 'dependencies': OrderedDict()}
+[0.000676] (wheelchair_gazebo_sim) JobQueued: {'identifier': 'wheelchair_gazebo_sim', 'dependencies': OrderedDict()}
+[0.000737] (wheelchair_lqr_control) JobQueued: {'identifier': 'wheelchair_lqr_control', 'dependencies': OrderedDict()}
+[0.000772] (wheelchair_nav_bringup) JobQueued: {'identifier': 'wheelchair_nav_bringup', 'dependencies': OrderedDict([('wheelchair_gazebo_sim', '/home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim')])}
+[0.000805] (wheelchair_gazebo_sim) JobStarted: {'identifier': 'wheelchair_gazebo_sim'}
+[0.010033] (wheelchair_cascade_control) JobStarted: {'identifier': 'wheelchair_cascade_control'}
+[0.012981] (wheelchair_lqr_control) JobStarted: {'identifier': 'wheelchair_lqr_control'}
+[0.099774] (-) TimerEvent: {}
+[0.200012] (-) TimerEvent: {}
+[0.300510] (-) TimerEvent: {}
+[0.400713] (-) TimerEvent: {}
+[0.500914] (-) TimerEvent: {}
+[0.601103] (-) TimerEvent: {}
+[0.701309] (-) TimerEvent: {}
+[0.801493] (-) TimerEvent: {}
+[0.885515] (wheelchair_lqr_control) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/home/hzh/wheelchair_simulation/build/wheelchair_lqr_control/build', '--no-deps', 'symlink_data'], 'cwd': '/home/hzh/wheelchair_simulation/build/wheelchair_lqr_control', 'env': {'LESSOPEN': '| /usr/bin/lesspipe %s', 'VSCODE_CWD': '/home/hzh/wheelchair_simulation', 'HISTFILESIZE': '2000', 'VSCODE_ESM_ENTRYPOINT': 'vs/workbench/api/node/extensionHostProcess', 'CODEX_CI': '1', 'LANGUAGE': 'en_US:en', 'WARP_HONOR_PS1': '0', 'USER': 'hzh', 'LC_TIME': 'zh_CN.UTF-8', 'CODEX_INTERNAL_ORIGINATOR_OVERRIDE': 'codex_vscode', 'VSCODE_NLS_CONFIG': '{"userLocale":"zh-cn","osLocale":"en-us","resolvedLanguage":"zh-cn","defaultMessagesFile":"/usr/share/code/resources/app/out/nls.messages.json","languagePack":{"translationsConfigFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/tcf.json","messagesFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/cfbea10c5ffb233ea9177d34726e6056e89913dc/nls.messages.json","corruptMarkerFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/corrupted.info"},"locale":"zh-cn","availableLanguages":{"*":"zh-cn"},"_languagePackId":"b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn","_languagePackSupport":true,"_translationsConfigFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/tcf.json","_cacheRoot":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn","_resolvedLanguagePackCoreLocation":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/cfbea10c5ffb233ea9177d34726e6056e89913dc","_corruptedFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/corrupted.info"}', 'VSCODE_HANDLES_UNCAUGHT_ERRORS': 'true', 'XDG_SESSION_TYPE': 'x11', 'DEBUG': 'release', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/usr/lib/x86_64-linux-gnu/gazebo-11/plugins:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib', 'HOME': '/home/hzh', 'CHROME_DESKTOP': 'code.desktop', 'CONDA_SHLVL': '0', 'OLDPWD': '/home/hzh/wheelchair_simulation', 'TERM_PROGRAM_VERSION': 'v0.2026.04.01.08.39.stable_02', 'WARP_CLIENT_VERSION': 'v0.2026.04.01.08.39.stable_02', 'DESKTOP_SESSION': 'ubuntu', 'WARP_USE_SSH_WRAPPER': '1', 'VSCODE_IPC_HOOK': '/run/user/1000/vscode-1202c841-1.11-main.sock', 'GIO_LAUNCHED_DESKTOP_FILE': '/home/hzh/.config/autostart/warp-terminal.desktop', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'PAGER': 'cat', 'LC_MONETARY': 'zh_CN.UTF-8', 'MANAGERPID': '1839', 'LC_CTYPE': 'C.UTF-8', 'SYSTEMD_EXEC_PID': '2145', 'NO_COLOR': '1', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'GIO_LAUNCHED_DESKTOP_FILE_PID': '2360', 'VSCODE_CRASH_REPORTER_PROCESS_TYPE': 'extensionHost', 'IM_CONFIG_PHASE': '1', 'GTK_IM_MODULE': 'ibus', 'LOGNAME': 'hzh', 'DESKTOP_AUTOSTART_ID': '104bb17bd66519b393177719014595513800000021450016', 'JOURNAL_STREAM': '8:10046', '_': '/usr/bin/colcon', 'PKG_CONFIG_PATH': ':/usr/local/lib/pkgconfig:/usr/local/lib/pkgconfig', 'XDG_SESSION_CLASS': 'user', 'RUST_LOG': 'warn', 'USERNAME': 'hzh', 'SSH_SOCKET_DIR': '~/.ssh', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'FC_FONTATIONS': '1', 'ROS_LOCALHOST_ONLY': '1', 'WARP_IS_LOCAL_SHELL_SESSION': '1', 'WINDOWPATH': '2', 'PATH': '/home/hzh/.local/bin:/home/hzh/.codex/tmp/arg0/codex-arg0ejfB00:/home/hzh/.local/bin:/home/hzh/.opencode/bin:/opt/ros/humble/bin:/home/hzh/SOFT/miniconda3/condabin:/home/hzh/.juliaup/bin:/home/hzh/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/hzh/.vscode/extensions/openai.chatgpt-26.422.30944-linux-x64/bin/linux-x86_64', 'SESSION_MANAGER': 'local/hzh-PC:@/tmp/.ICE-unix/2145,unix/hzh-PC:/tmp/.ICE-unix/2145', 'INVOCATION_ID': 'dcd4f250054c4837b5ba8e27ab000c5d', 'PAPERSIZE': 'a4', 'XDG_MENU_PREFIX': 'gnome-', 'LC_ADDRESS': 'zh_CN.UTF-8', 'XDG_RUNTIME_DIR': '/run/user/1000', 'GDK_BACKEND': 'x11', 'DISPLAY': ':1', 'CODEX_SANDBOX_NETWORK_DISABLED': '1', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'zh_CN.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_fastrtps_cpp', 'XMODIFIERS': '@im=ibus', 'GH_PAGER': 'cat', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:', 'TERM_PROGRAM': 'WarpTerminal', 'SSH_AGENT_LAUNCHER': 'gnome-keyring', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/opt/ros/humble', 'CONDA_PYTHON_EXE': '/home/hzh/SOFT/miniconda3/bin/python', 'SHELL': '/bin/bash', 'LC_NAME': 'zh_CN.UTF-8', 'QT_ACCESSIBILITY': '1', 'ELECTRON_RUN_AS_NODE': '1', 'TLDR_LANGUAGE': 'zh', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'CODEX_THREAD_ID': '019d85e0-719f-7762-b6c5-81abdceb566d', 'LC_MEASUREMENT': 'zh_CN.UTF-8', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'zh_CN.UTF-8', 'GIT_PAGER': 'cat', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/hzh/wheelchair_simulation/build/wheelchair_lqr_control', 'VSCODE_CLI': '1', 'LC_ALL': 'C.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'CONDA_EXE': '/home/hzh/SOFT/miniconda3/bin/conda', 'VSCODE_CODE_CACHE_PATH': '/home/hzh/.config/Code/CachedData/cfbea10c5ffb233ea9177d34726e6056e89913dc', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'PYTHONPATH': '/home/hzh/wheelchair_simulation/build/wheelchair_lqr_control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/hzh/wheelchair_simulation/install/wheelchair_lqr_control/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'LC_NUMERIC': 'zh_CN.UTF-8', 'LC_PAPER': 'zh_CN.UTF-8', 'COLCON': '1', 'ELECTRON_NO_ATTACH_CONSOLE': '1', 'VSCODE_PID': '23816'}, 'shell': False}
+[0.887944] (wheelchair_cascade_control) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/home/hzh/wheelchair_simulation/build/wheelchair_cascade_control/build', '--no-deps', 'symlink_data'], 'cwd': '/home/hzh/wheelchair_simulation/build/wheelchair_cascade_control', 'env': {'LESSOPEN': '| /usr/bin/lesspipe %s', 'VSCODE_CWD': '/home/hzh/wheelchair_simulation', 'HISTFILESIZE': '2000', 'VSCODE_ESM_ENTRYPOINT': 'vs/workbench/api/node/extensionHostProcess', 'CODEX_CI': '1', 'LANGUAGE': 'en_US:en', 'WARP_HONOR_PS1': '0', 'USER': 'hzh', 'LC_TIME': 'zh_CN.UTF-8', 'CODEX_INTERNAL_ORIGINATOR_OVERRIDE': 'codex_vscode', 'VSCODE_NLS_CONFIG': '{"userLocale":"zh-cn","osLocale":"en-us","resolvedLanguage":"zh-cn","defaultMessagesFile":"/usr/share/code/resources/app/out/nls.messages.json","languagePack":{"translationsConfigFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/tcf.json","messagesFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/cfbea10c5ffb233ea9177d34726e6056e89913dc/nls.messages.json","corruptMarkerFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/corrupted.info"},"locale":"zh-cn","availableLanguages":{"*":"zh-cn"},"_languagePackId":"b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn","_languagePackSupport":true,"_translationsConfigFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/tcf.json","_cacheRoot":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn","_resolvedLanguagePackCoreLocation":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/cfbea10c5ffb233ea9177d34726e6056e89913dc","_corruptedFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/corrupted.info"}', 'VSCODE_HANDLES_UNCAUGHT_ERRORS': 'true', 'XDG_SESSION_TYPE': 'x11', 'DEBUG': 'release', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/usr/lib/x86_64-linux-gnu/gazebo-11/plugins:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib', 'HOME': '/home/hzh', 'CHROME_DESKTOP': 'code.desktop', 'CONDA_SHLVL': '0', 'OLDPWD': '/home/hzh/wheelchair_simulation', 'TERM_PROGRAM_VERSION': 'v0.2026.04.01.08.39.stable_02', 'WARP_CLIENT_VERSION': 'v0.2026.04.01.08.39.stable_02', 'DESKTOP_SESSION': 'ubuntu', 'WARP_USE_SSH_WRAPPER': '1', 'VSCODE_IPC_HOOK': '/run/user/1000/vscode-1202c841-1.11-main.sock', 'GIO_LAUNCHED_DESKTOP_FILE': '/home/hzh/.config/autostart/warp-terminal.desktop', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'PAGER': 'cat', 'LC_MONETARY': 'zh_CN.UTF-8', 'MANAGERPID': '1839', 'LC_CTYPE': 'C.UTF-8', 'SYSTEMD_EXEC_PID': '2145', 'NO_COLOR': '1', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'GIO_LAUNCHED_DESKTOP_FILE_PID': '2360', 'VSCODE_CRASH_REPORTER_PROCESS_TYPE': 'extensionHost', 'IM_CONFIG_PHASE': '1', 'GTK_IM_MODULE': 'ibus', 'LOGNAME': 'hzh', 'DESKTOP_AUTOSTART_ID': '104bb17bd66519b393177719014595513800000021450016', 'JOURNAL_STREAM': '8:10046', '_': '/usr/bin/colcon', 'PKG_CONFIG_PATH': ':/usr/local/lib/pkgconfig:/usr/local/lib/pkgconfig', 'XDG_SESSION_CLASS': 'user', 'RUST_LOG': 'warn', 'USERNAME': 'hzh', 'SSH_SOCKET_DIR': '~/.ssh', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'FC_FONTATIONS': '1', 'ROS_LOCALHOST_ONLY': '1', 'WARP_IS_LOCAL_SHELL_SESSION': '1', 'WINDOWPATH': '2', 'PATH': '/home/hzh/.local/bin:/home/hzh/.codex/tmp/arg0/codex-arg0ejfB00:/home/hzh/.local/bin:/home/hzh/.opencode/bin:/opt/ros/humble/bin:/home/hzh/SOFT/miniconda3/condabin:/home/hzh/.juliaup/bin:/home/hzh/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/hzh/.vscode/extensions/openai.chatgpt-26.422.30944-linux-x64/bin/linux-x86_64', 'SESSION_MANAGER': 'local/hzh-PC:@/tmp/.ICE-unix/2145,unix/hzh-PC:/tmp/.ICE-unix/2145', 'INVOCATION_ID': 'dcd4f250054c4837b5ba8e27ab000c5d', 'PAPERSIZE': 'a4', 'XDG_MENU_PREFIX': 'gnome-', 'LC_ADDRESS': 'zh_CN.UTF-8', 'XDG_RUNTIME_DIR': '/run/user/1000', 'GDK_BACKEND': 'x11', 'DISPLAY': ':1', 'CODEX_SANDBOX_NETWORK_DISABLED': '1', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'zh_CN.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_fastrtps_cpp', 'XMODIFIERS': '@im=ibus', 'GH_PAGER': 'cat', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:', 'TERM_PROGRAM': 'WarpTerminal', 'SSH_AGENT_LAUNCHER': 'gnome-keyring', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/opt/ros/humble', 'CONDA_PYTHON_EXE': '/home/hzh/SOFT/miniconda3/bin/python', 'SHELL': '/bin/bash', 'LC_NAME': 'zh_CN.UTF-8', 'QT_ACCESSIBILITY': '1', 'ELECTRON_RUN_AS_NODE': '1', 'TLDR_LANGUAGE': 'zh', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'CODEX_THREAD_ID': '019d85e0-719f-7762-b6c5-81abdceb566d', 'LC_MEASUREMENT': 'zh_CN.UTF-8', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'zh_CN.UTF-8', 'GIT_PAGER': 'cat', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/hzh/wheelchair_simulation/build/wheelchair_cascade_control', 'VSCODE_CLI': '1', 'LC_ALL': 'C.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'CONDA_EXE': '/home/hzh/SOFT/miniconda3/bin/conda', 'VSCODE_CODE_CACHE_PATH': '/home/hzh/.config/Code/CachedData/cfbea10c5ffb233ea9177d34726e6056e89913dc', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'PYTHONPATH': '/home/hzh/wheelchair_simulation/build/wheelchair_cascade_control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/hzh/wheelchair_simulation/install/wheelchair_cascade_control/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'LC_NUMERIC': 'zh_CN.UTF-8', 'LC_PAPER': 'zh_CN.UTF-8', 'COLCON': '1', 'ELECTRON_NO_ATTACH_CONSOLE': '1', 'VSCODE_PID': '23816'}, 'shell': False}
+[0.889473] (wheelchair_gazebo_sim) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim/build', '--no-deps', 'symlink_data'], 'cwd': '/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim', 'env': {'LESSOPEN': '| /usr/bin/lesspipe %s', 'VSCODE_CWD': '/home/hzh/wheelchair_simulation', 'HISTFILESIZE': '2000', 'VSCODE_ESM_ENTRYPOINT': 'vs/workbench/api/node/extensionHostProcess', 'CODEX_CI': '1', 'LANGUAGE': 'en_US:en', 'WARP_HONOR_PS1': '0', 'USER': 'hzh', 'LC_TIME': 'zh_CN.UTF-8', 'CODEX_INTERNAL_ORIGINATOR_OVERRIDE': 'codex_vscode', 'VSCODE_NLS_CONFIG': '{"userLocale":"zh-cn","osLocale":"en-us","resolvedLanguage":"zh-cn","defaultMessagesFile":"/usr/share/code/resources/app/out/nls.messages.json","languagePack":{"translationsConfigFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/tcf.json","messagesFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/cfbea10c5ffb233ea9177d34726e6056e89913dc/nls.messages.json","corruptMarkerFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/corrupted.info"},"locale":"zh-cn","availableLanguages":{"*":"zh-cn"},"_languagePackId":"b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn","_languagePackSupport":true,"_translationsConfigFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/tcf.json","_cacheRoot":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn","_resolvedLanguagePackCoreLocation":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/cfbea10c5ffb233ea9177d34726e6056e89913dc","_corruptedFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/corrupted.info"}', 'VSCODE_HANDLES_UNCAUGHT_ERRORS': 'true', 'XDG_SESSION_TYPE': 'x11', 'DEBUG': 'release', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/usr/lib/x86_64-linux-gnu/gazebo-11/plugins:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib', 'HOME': '/home/hzh', 'CHROME_DESKTOP': 'code.desktop', 'CONDA_SHLVL': '0', 'OLDPWD': '/home/hzh/wheelchair_simulation', 'TERM_PROGRAM_VERSION': 'v0.2026.04.01.08.39.stable_02', 'WARP_CLIENT_VERSION': 'v0.2026.04.01.08.39.stable_02', 'DESKTOP_SESSION': 'ubuntu', 'WARP_USE_SSH_WRAPPER': '1', 'VSCODE_IPC_HOOK': '/run/user/1000/vscode-1202c841-1.11-main.sock', 'GIO_LAUNCHED_DESKTOP_FILE': '/home/hzh/.config/autostart/warp-terminal.desktop', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'PAGER': 'cat', 'LC_MONETARY': 'zh_CN.UTF-8', 'MANAGERPID': '1839', 'LC_CTYPE': 'C.UTF-8', 'SYSTEMD_EXEC_PID': '2145', 'NO_COLOR': '1', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'GIO_LAUNCHED_DESKTOP_FILE_PID': '2360', 'VSCODE_CRASH_REPORTER_PROCESS_TYPE': 'extensionHost', 'IM_CONFIG_PHASE': '1', 'GTK_IM_MODULE': 'ibus', 'LOGNAME': 'hzh', 'DESKTOP_AUTOSTART_ID': '104bb17bd66519b393177719014595513800000021450016', 'JOURNAL_STREAM': '8:10046', '_': '/usr/bin/colcon', 'PKG_CONFIG_PATH': ':/usr/local/lib/pkgconfig:/usr/local/lib/pkgconfig', 'XDG_SESSION_CLASS': 'user', 'RUST_LOG': 'warn', 'USERNAME': 'hzh', 'SSH_SOCKET_DIR': '~/.ssh', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'FC_FONTATIONS': '1', 'ROS_LOCALHOST_ONLY': '1', 'WARP_IS_LOCAL_SHELL_SESSION': '1', 'WINDOWPATH': '2', 'PATH': '/home/hzh/.local/bin:/home/hzh/.codex/tmp/arg0/codex-arg0ejfB00:/home/hzh/.local/bin:/home/hzh/.opencode/bin:/opt/ros/humble/bin:/home/hzh/SOFT/miniconda3/condabin:/home/hzh/.juliaup/bin:/home/hzh/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/hzh/.vscode/extensions/openai.chatgpt-26.422.30944-linux-x64/bin/linux-x86_64', 'SESSION_MANAGER': 'local/hzh-PC:@/tmp/.ICE-unix/2145,unix/hzh-PC:/tmp/.ICE-unix/2145', 'INVOCATION_ID': 'dcd4f250054c4837b5ba8e27ab000c5d', 'PAPERSIZE': 'a4', 'XDG_MENU_PREFIX': 'gnome-', 'LC_ADDRESS': 'zh_CN.UTF-8', 'XDG_RUNTIME_DIR': '/run/user/1000', 'GDK_BACKEND': 'x11', 'DISPLAY': ':1', 'CODEX_SANDBOX_NETWORK_DISABLED': '1', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'zh_CN.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_fastrtps_cpp', 'XMODIFIERS': '@im=ibus', 'GH_PAGER': 'cat', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:', 'TERM_PROGRAM': 'WarpTerminal', 'SSH_AGENT_LAUNCHER': 'gnome-keyring', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/opt/ros/humble', 'CONDA_PYTHON_EXE': '/home/hzh/SOFT/miniconda3/bin/python', 'SHELL': '/bin/bash', 'LC_NAME': 'zh_CN.UTF-8', 'QT_ACCESSIBILITY': '1', 'ELECTRON_RUN_AS_NODE': '1', 'TLDR_LANGUAGE': 'zh', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'CODEX_THREAD_ID': '019d85e0-719f-7762-b6c5-81abdceb566d', 'LC_MEASUREMENT': 'zh_CN.UTF-8', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'zh_CN.UTF-8', 'GIT_PAGER': 'cat', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim', 'VSCODE_CLI': '1', 'LC_ALL': 'C.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'CONDA_EXE': '/home/hzh/SOFT/miniconda3/bin/conda', 'VSCODE_CODE_CACHE_PATH': '/home/hzh/.config/Code/CachedData/cfbea10c5ffb233ea9177d34726e6056e89913dc', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'PYTHONPATH': '/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'LC_NUMERIC': 'zh_CN.UTF-8', 'LC_PAPER': 'zh_CN.UTF-8', 'COLCON': '1', 'ELECTRON_NO_ATTACH_CONSOLE': '1', 'VSCODE_PID': '23816'}, 'shell': False}
+[0.901564] (-) TimerEvent: {}
+[1.001755] (-) TimerEvent: {}
+[1.079878] (wheelchair_gazebo_sim) StdoutLine: {'line': b'running develop\n'}
+[1.080154] (wheelchair_cascade_control) StdoutLine: {'line': b'running develop\n'}
+[1.080336] (wheelchair_lqr_control) StdoutLine: {'line': b'running develop\n'}
+[1.101873] (-) TimerEvent: {}
+[1.198871] (wheelchair_lqr_control) StdoutLine: {'line': b'running egg_info\n'}
+[1.199535] (wheelchair_gazebo_sim) StdoutLine: {'line': b'running egg_info\n'}
+[1.199959] (wheelchair_lqr_control) StdoutLine: {'line': b'writing wheelchair_lqr_control.egg-info/PKG-INFO\n'}
+[1.200120] (wheelchair_gazebo_sim) StdoutLine: {'line': b'writing wheelchair_gazebo_sim.egg-info/PKG-INFO\n'}
+[1.200196] (wheelchair_cascade_control) StdoutLine: {'line': b'running egg_info\n'}
+[1.200277] (wheelchair_lqr_control) StdoutLine: {'line': b'writing dependency_links to wheelchair_lqr_control.egg-info/dependency_links.txt\n'}
+[1.200351] (wheelchair_gazebo_sim) StdoutLine: {'line': b'writing dependency_links to wheelchair_gazebo_sim.egg-info/dependency_links.txt\n'}
+[1.200420] (wheelchair_cascade_control) StdoutLine: {'line': b'writing wheelchair_cascade_control.egg-info/PKG-INFO\n'}
+[1.200505] (wheelchair_lqr_control) StdoutLine: {'line': b'writing entry points to wheelchair_lqr_control.egg-info/entry_points.txt\n'}
+[1.200581] (wheelchair_lqr_control) StdoutLine: {'line': b'writing requirements to wheelchair_lqr_control.egg-info/requires.txt\n'}
+[1.200649] (wheelchair_cascade_control) StdoutLine: {'line': b'writing dependency_links to wheelchair_cascade_control.egg-info/dependency_links.txt\n'}
+[1.200716] (wheelchair_gazebo_sim) StdoutLine: {'line': b'writing entry points to wheelchair_gazebo_sim.egg-info/entry_points.txt\n'}
+[1.200790] (wheelchair_lqr_control) StdoutLine: {'line': b'writing top-level names to wheelchair_lqr_control.egg-info/top_level.txt\n'}
+[1.200861] (wheelchair_gazebo_sim) StdoutLine: {'line': b'writing requirements to wheelchair_gazebo_sim.egg-info/requires.txt\n'}
+[1.200954] (wheelchair_gazebo_sim) StdoutLine: {'line': b'writing top-level names to wheelchair_gazebo_sim.egg-info/top_level.txt\n'}
+[1.201139] (wheelchair_cascade_control) StdoutLine: {'line': b'writing entry points to wheelchair_cascade_control.egg-info/entry_points.txt\n'}
+[1.201210] (wheelchair_cascade_control) StdoutLine: {'line': b'writing requirements to wheelchair_cascade_control.egg-info/requires.txt\n'}
+[1.201277] (wheelchair_cascade_control) StdoutLine: {'line': b'writing top-level names to wheelchair_cascade_control.egg-info/top_level.txt\n'}
+[1.201379] (wheelchair_lqr_control) StdoutLine: {'line': b"reading manifest file 'wheelchair_lqr_control.egg-info/SOURCES.txt'\n"}
+[1.201476] (wheelchair_gazebo_sim) StdoutLine: {'line': b"reading manifest file 'wheelchair_gazebo_sim.egg-info/SOURCES.txt'\n"}
+[1.201565] (wheelchair_cascade_control) StdoutLine: {'line': b"reading manifest file 'wheelchair_cascade_control.egg-info/SOURCES.txt'\n"}
+[1.201923] (-) TimerEvent: {}
+[1.205843] (wheelchair_cascade_control) StdoutLine: {'line': b"writing manifest file 'wheelchair_cascade_control.egg-info/SOURCES.txt'\n"}
+[1.206073] (wheelchair_lqr_control) StdoutLine: {'line': b"writing manifest file 'wheelchair_lqr_control.egg-info/SOURCES.txt'\n"}
+[1.206165] (wheelchair_gazebo_sim) StdoutLine: {'line': b"writing manifest file 'wheelchair_gazebo_sim.egg-info/SOURCES.txt'\n"}
+[1.206690] (wheelchair_cascade_control) StdoutLine: {'line': b'running build_ext\n'}
+[1.207043] (wheelchair_lqr_control) StdoutLine: {'line': b'running build_ext\n'}
+[1.207176] (wheelchair_cascade_control) StdoutLine: {'line': b'Creating /home/hzh/wheelchair_simulation/install/wheelchair_cascade_control/lib/python3.10/site-packages/wheelchair-cascade-control.egg-link (link to .)\n'}
+[1.207244] (wheelchair_gazebo_sim) StdoutLine: {'line': b'running build_ext\n'}
+[1.207306] (wheelchair_lqr_control) StdoutLine: {'line': b'Creating /home/hzh/wheelchair_simulation/install/wheelchair_lqr_control/lib/python3.10/site-packages/wheelchair-lqr-control.egg-link (link to .)\n'}
+[1.207364] (wheelchair_gazebo_sim) StdoutLine: {'line': b'Creating /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/python3.10/site-packages/wheelchair-gazebo-sim.egg-link (link to .)\n'}
+[1.207502] (wheelchair_cascade_control) StdoutLine: {'line': b'Installing cascade_controller script to /home/hzh/wheelchair_simulation/install/wheelchair_cascade_control/lib/wheelchair_cascade_control\n'}
+[1.207688] (wheelchair_cascade_control) StdoutLine: {'line': b'Installing rl_cascade_cem_tuner script to /home/hzh/wheelchair_simulation/install/wheelchair_cascade_control/lib/wheelchair_cascade_control\n'}
+[1.207783] (wheelchair_lqr_control) StdoutLine: {'line': b'Installing lqr_controller script to /home/hzh/wheelchair_simulation/install/wheelchair_lqr_control/lib/wheelchair_lqr_control\n'}
+[1.207935] (wheelchair_gazebo_sim) StdoutLine: {'line': b'Installing cmd_vel_bridge script to /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/wheelchair_gazebo_sim\n'}
+[1.208078] (wheelchair_lqr_control) StdoutLine: {'line': b'Installing rl_lqr_cem_tuner script to /home/hzh/wheelchair_simulation/install/wheelchair_lqr_control/lib/wheelchair_lqr_control\n'}
+[1.208131] (wheelchair_cascade_control) StdoutLine: {'line': b'\n'}
+[1.208382] (wheelchair_cascade_control) StdoutLine: {'line': b'Installed /home/hzh/wheelchair_simulation/build/wheelchair_cascade_control\n'}
+[1.208559] (wheelchair_cascade_control) StdoutLine: {'line': b'running symlink_data\n'}
+[1.208618] (wheelchair_gazebo_sim) StdoutLine: {'line': b'Installing episode_reset_manager script to /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/wheelchair_gazebo_sim\n'}
+[1.208711] (wheelchair_lqr_control) StdoutLine: {'line': b'\n'}
+[1.208767] (wheelchair_lqr_control) StdoutLine: {'line': b'Installed /home/hzh/wheelchair_simulation/build/wheelchair_lqr_control\n'}
+[1.208854] (wheelchair_lqr_control) StdoutLine: {'line': b'running symlink_data\n'}
+[1.208940] (wheelchair_gazebo_sim) StdoutLine: {'line': b'Installing publish_joint_states script to /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/wheelchair_gazebo_sim\n'}
+[1.208993] (wheelchair_gazebo_sim) StdoutLine: {'line': b'Installing target_sender script to /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/wheelchair_gazebo_sim\n'}
+[1.209043] (wheelchair_gazebo_sim) StdoutLine: {'line': b'Installing torque_bridge script to /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/wheelchair_gazebo_sim\n'}
+[1.209091] (wheelchair_gazebo_sim) StdoutLine: {'line': b'Installing velocity_bridge script to /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/wheelchair_gazebo_sim\n'}
+[1.209139] (wheelchair_gazebo_sim) StdoutLine: {'line': b'\n'}
+[1.209189] (wheelchair_gazebo_sim) StdoutLine: {'line': b'Installed /home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim\n'}
+[1.209269] (wheelchair_gazebo_sim) StdoutLine: {'line': b'running symlink_data\n'}
+[1.209347] (wheelchair_gazebo_sim) StdoutLine: {'line': b'creating /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/share/wheelchair_gazebo_sim/models/wheelchair_nav\n'}
+[1.209399] (wheelchair_gazebo_sim) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim/models/wheelchair_nav/model.sdf.in -> /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/share/wheelchair_gazebo_sim/models/wheelchair_nav\n'}
+[1.209495] (wheelchair_gazebo_sim) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim/urdf/wheelchair_nav.urdf.xacro -> /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/share/wheelchair_gazebo_sim/urdf\n'}
+[1.238260] (wheelchair_cascade_control) CommandEnded: {'returncode': 0}
+[1.253069] (wheelchair_cascade_control) JobEnded: {'identifier': 'wheelchair_cascade_control', 'rc': 0}
+[1.254300] (wheelchair_gazebo_sim) CommandEnded: {'returncode': 0}
+[1.259684] (wheelchair_gazebo_sim) JobEnded: {'identifier': 'wheelchair_gazebo_sim', 'rc': 0}
+[1.260476] (wheelchair_lqr_control) CommandEnded: {'returncode': 0}
+[1.265782] (wheelchair_lqr_control) JobEnded: {'identifier': 'wheelchair_lqr_control', 'rc': 0}
+[1.266592] (wheelchair_nav_bringup) JobStarted: {'identifier': 'wheelchair_nav_bringup'}
+[1.302041] (-) TimerEvent: {}
+[1.402260] (-) TimerEvent: {}
+[1.502534] (-) TimerEvent: {}
+[1.602887] (-) TimerEvent: {}
+[1.703115] (-) TimerEvent: {}
+[1.707632] (wheelchair_nav_bringup) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/build', '--no-deps', 'symlink_data'], 'cwd': '/home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup', 'env': {'LESSOPEN': '| /usr/bin/lesspipe %s', 'VSCODE_CWD': '/home/hzh/wheelchair_simulation', 'HISTFILESIZE': '2000', 'VSCODE_ESM_ENTRYPOINT': 'vs/workbench/api/node/extensionHostProcess', 'CODEX_CI': '1', 'LANGUAGE': 'en_US:en', 'WARP_HONOR_PS1': '0', 'USER': 'hzh', 'LC_TIME': 'zh_CN.UTF-8', 'CODEX_INTERNAL_ORIGINATOR_OVERRIDE': 'codex_vscode', 'VSCODE_NLS_CONFIG': '{"userLocale":"zh-cn","osLocale":"en-us","resolvedLanguage":"zh-cn","defaultMessagesFile":"/usr/share/code/resources/app/out/nls.messages.json","languagePack":{"translationsConfigFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/tcf.json","messagesFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/cfbea10c5ffb233ea9177d34726e6056e89913dc/nls.messages.json","corruptMarkerFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/corrupted.info"},"locale":"zh-cn","availableLanguages":{"*":"zh-cn"},"_languagePackId":"b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn","_languagePackSupport":true,"_translationsConfigFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/tcf.json","_cacheRoot":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn","_resolvedLanguagePackCoreLocation":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/cfbea10c5ffb233ea9177d34726e6056e89913dc","_corruptedFile":"/home/hzh/.config/Code/clp/b3d577d0e0e421f69f6e9379a6ee9c57.zh-cn/corrupted.info"}', 'VSCODE_HANDLES_UNCAUGHT_ERRORS': 'true', 'XDG_SESSION_TYPE': 'x11', 'DEBUG': 'release', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/usr/lib/x86_64-linux-gnu/gazebo-11/plugins:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib', 'HOME': '/home/hzh', 'CHROME_DESKTOP': 'code.desktop', 'CONDA_SHLVL': '0', 'OLDPWD': '/home/hzh/wheelchair_simulation', 'TERM_PROGRAM_VERSION': 'v0.2026.04.01.08.39.stable_02', 'WARP_CLIENT_VERSION': 'v0.2026.04.01.08.39.stable_02', 'DESKTOP_SESSION': 'ubuntu', 'WARP_USE_SSH_WRAPPER': '1', 'VSCODE_IPC_HOOK': '/run/user/1000/vscode-1202c841-1.11-main.sock', 'GIO_LAUNCHED_DESKTOP_FILE': '/home/hzh/.config/autostart/warp-terminal.desktop', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'PAGER': 'cat', 'LC_MONETARY': 'zh_CN.UTF-8', 'MANAGERPID': '1839', 'LC_CTYPE': 'C.UTF-8', 'SYSTEMD_EXEC_PID': '2145', 'NO_COLOR': '1', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'GIO_LAUNCHED_DESKTOP_FILE_PID': '2360', 'VSCODE_CRASH_REPORTER_PROCESS_TYPE': 'extensionHost', 'IM_CONFIG_PHASE': '1', 'GTK_IM_MODULE': 'ibus', 'LOGNAME': 'hzh', 'DESKTOP_AUTOSTART_ID': '104bb17bd66519b393177719014595513800000021450016', 'JOURNAL_STREAM': '8:10046', '_': '/usr/bin/colcon', 'PKG_CONFIG_PATH': ':/usr/local/lib/pkgconfig:/usr/local/lib/pkgconfig', 'XDG_SESSION_CLASS': 'user', 'RUST_LOG': 'warn', 'USERNAME': 'hzh', 'SSH_SOCKET_DIR': '~/.ssh', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'FC_FONTATIONS': '1', 'ROS_LOCALHOST_ONLY': '1', 'WARP_IS_LOCAL_SHELL_SESSION': '1', 'WINDOWPATH': '2', 'PATH': '/home/hzh/.local/bin:/home/hzh/.codex/tmp/arg0/codex-arg0ejfB00:/home/hzh/.local/bin:/home/hzh/.opencode/bin:/opt/ros/humble/bin:/home/hzh/SOFT/miniconda3/condabin:/home/hzh/.juliaup/bin:/home/hzh/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/hzh/.vscode/extensions/openai.chatgpt-26.422.30944-linux-x64/bin/linux-x86_64', 'SESSION_MANAGER': 'local/hzh-PC:@/tmp/.ICE-unix/2145,unix/hzh-PC:/tmp/.ICE-unix/2145', 'INVOCATION_ID': 'dcd4f250054c4837b5ba8e27ab000c5d', 'PAPERSIZE': 'a4', 'XDG_MENU_PREFIX': 'gnome-', 'LC_ADDRESS': 'zh_CN.UTF-8', 'XDG_RUNTIME_DIR': '/run/user/1000', 'GDK_BACKEND': 'x11', 'DISPLAY': ':1', 'CODEX_SANDBOX_NETWORK_DISABLED': '1', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'zh_CN.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_fastrtps_cpp', 'XMODIFIERS': '@im=ibus', 'GH_PAGER': 'cat', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:', 'TERM_PROGRAM': 'WarpTerminal', 'SSH_AGENT_LAUNCHER': 'gnome-keyring', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim:/opt/ros/humble', 'CONDA_PYTHON_EXE': '/home/hzh/SOFT/miniconda3/bin/python', 'SHELL': '/bin/bash', 'LC_NAME': 'zh_CN.UTF-8', 'QT_ACCESSIBILITY': '1', 'ELECTRON_RUN_AS_NODE': '1', 'TLDR_LANGUAGE': 'zh', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'CODEX_THREAD_ID': '019d85e0-719f-7762-b6c5-81abdceb566d', 'LC_MEASUREMENT': 'zh_CN.UTF-8', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'zh_CN.UTF-8', 'GIT_PAGER': 'cat', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup', 'VSCODE_CLI': '1', 'LC_ALL': 'C.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'CONDA_EXE': '/home/hzh/SOFT/miniconda3/bin/conda', 'VSCODE_CODE_CACHE_PATH': '/home/hzh/.config/Code/CachedData/cfbea10c5ffb233ea9177d34726e6056e89913dc', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'PYTHONPATH': '/home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/lib/python3.10/site-packages:/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim:/home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'LC_NUMERIC': 'zh_CN.UTF-8', 'LC_PAPER': 'zh_CN.UTF-8', 'COLCON': '1', 'ELECTRON_NO_ATTACH_CONSOLE': '1', 'VSCODE_PID': '23816'}, 'shell': False}
+[1.803202] (-) TimerEvent: {}
+[1.894289] (wheelchair_nav_bringup) StdoutLine: {'line': b'running develop\n'}
+[1.903307] (-) TimerEvent: {}
+[2.003500] (-) TimerEvent: {}
+[2.015608] (wheelchair_nav_bringup) StdoutLine: {'line': b'running egg_info\n'}
+[2.016115] (wheelchair_nav_bringup) StdoutLine: {'line': b'creating wheelchair_nav_bringup.egg-info\n'}
+[2.016380] (wheelchair_nav_bringup) StdoutLine: {'line': b'writing wheelchair_nav_bringup.egg-info/PKG-INFO\n'}
+[2.016608] (wheelchair_nav_bringup) StdoutLine: {'line': b'writing dependency_links to wheelchair_nav_bringup.egg-info/dependency_links.txt\n'}
+[2.016761] (wheelchair_nav_bringup) StdoutLine: {'line': b'writing requirements to wheelchair_nav_bringup.egg-info/requires.txt\n'}
+[2.016882] (wheelchair_nav_bringup) StdoutLine: {'line': b'writing top-level names to wheelchair_nav_bringup.egg-info/top_level.txt\n'}
+[2.016998] (wheelchair_nav_bringup) StdoutLine: {'line': b"writing manifest file 'wheelchair_nav_bringup.egg-info/SOURCES.txt'\n"}
+[2.017351] (wheelchair_nav_bringup) StdoutLine: {'line': b"reading manifest file 'wheelchair_nav_bringup.egg-info/SOURCES.txt'\n"}
+[2.017805] (wheelchair_nav_bringup) StdoutLine: {'line': b"writing manifest file 'wheelchair_nav_bringup.egg-info/SOURCES.txt'\n"}
+[2.018779] (wheelchair_nav_bringup) StdoutLine: {'line': b'running build_ext\n'}
+[2.018922] (wheelchair_nav_bringup) StdoutLine: {'line': b'Creating /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/lib/python3.10/site-packages/wheelchair-nav-bringup.egg-link (link to .)\n'}
+[2.019468] (wheelchair_nav_bringup) StdoutLine: {'line': b'\n'}
+[2.019586] (wheelchair_nav_bringup) StdoutLine: {'line': b'Installed /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup\n'}
+[2.019668] (wheelchair_nav_bringup) StdoutLine: {'line': b'running symlink_data\n'}
+[2.019745] (wheelchair_nav_bringup) StdoutLine: {'line': b'creating /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/ament_index\n'}
+[2.019848] (wheelchair_nav_bringup) StdoutLine: {'line': b'creating /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/ament_index/resource_index\n'}
+[2.019926] (wheelchair_nav_bringup) StdoutLine: {'line': b'creating /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/ament_index/resource_index/packages\n'}
+[2.020004] (wheelchair_nav_bringup) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/resource/wheelchair_nav_bringup -> /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/ament_index/resource_index/packages\n'}
+[2.020219] (wheelchair_nav_bringup) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/package.xml -> /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup\n'}
+[2.020492] (wheelchair_nav_bringup) StdoutLine: {'line': b'creating /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/launch\n'}
+[2.020547] (wheelchair_nav_bringup) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/launch/navigation.launch.py -> /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/launch\n'}
+[2.020597] (wheelchair_nav_bringup) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/launch/nav_sim.launch.py -> /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/launch\n'}
+[2.020643] (wheelchair_nav_bringup) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/launch/localization.launch.py -> /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/launch\n'}
+[2.020688] (wheelchair_nav_bringup) StdoutLine: {'line': b'creating /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/config\n'}
+[2.020734] (wheelchair_nav_bringup) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/config/nav2_params.yaml -> /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/config\n'}
+[2.020782] (wheelchair_nav_bringup) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/config/map_server.yaml -> /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/config\n'}
+[2.020828] (wheelchair_nav_bringup) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/config/amcl.yaml -> /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/config\n'}
+[2.020886] (wheelchair_nav_bringup) StdoutLine: {'line': b'creating /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/maps\n'}
+[2.020933] (wheelchair_nav_bringup) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/maps/test_map.yaml -> /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/maps\n'}
+[2.020981] (wheelchair_nav_bringup) StdoutLine: {'line': b'symbolically linking /home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/maps/test_map.pgm -> /home/hzh/wheelchair_simulation/install/wheelchair_nav_bringup/share/wheelchair_nav_bringup/maps\n'}
+[2.104263] (-) TimerEvent: {}
+[2.204550] (-) TimerEvent: {}
+[2.305129] (-) TimerEvent: {}
+[2.405612] (-) TimerEvent: {}
+[2.505908] (-) TimerEvent: {}
+[2.606185] (-) TimerEvent: {}
+[2.706478] (-) TimerEvent: {}
+[2.806714] (-) TimerEvent: {}
+[2.906938] (-) TimerEvent: {}
+[3.007169] (-) TimerEvent: {}
+[3.107393] (-) TimerEvent: {}
+[3.207652] (-) TimerEvent: {}
+[3.307884] (-) TimerEvent: {}
+[3.408168] (-) TimerEvent: {}
+[3.508388] (-) TimerEvent: {}
+[3.608843] (-) TimerEvent: {}
+[3.709136] (-) TimerEvent: {}
+[3.809373] (-) TimerEvent: {}
+[3.909592] (-) TimerEvent: {}
+[4.009808] (-) TimerEvent: {}
+[4.110064] (-) TimerEvent: {}
+[4.210330] (-) TimerEvent: {}
+[4.310563] (-) TimerEvent: {}
+[4.410793] (-) TimerEvent: {}
+[4.511090] (-) TimerEvent: {}
+[4.611384] (-) TimerEvent: {}
+[4.711682] (-) TimerEvent: {}
+[4.812626] (-) TimerEvent: {}
+[4.912946] (-) TimerEvent: {}
+[5.013348] (-) TimerEvent: {}
+[5.113572] (-) TimerEvent: {}
+[5.213818] (-) TimerEvent: {}
+[5.314175] (-) TimerEvent: {}
+[5.414387] (-) TimerEvent: {}
+[5.514613] (-) TimerEvent: {}
+[5.614816] (-) TimerEvent: {}
+[5.715053] (-) TimerEvent: {}
+[5.815261] (-) TimerEvent: {}
+[5.915488] (-) TimerEvent: {}
+[6.015733] (-) TimerEvent: {}
+[6.116014] (-) TimerEvent: {}
+[6.216316] (-) TimerEvent: {}
+[6.316588] (-) TimerEvent: {}
+[6.416889] (-) TimerEvent: {}
+[6.517137] (-) TimerEvent: {}
+[6.617367] (-) TimerEvent: {}
+[6.717574] (-) TimerEvent: {}
+[6.817899] (-) TimerEvent: {}
+[6.918210] (-) TimerEvent: {}
+[7.018501] (-) TimerEvent: {}
+[7.118737] (-) TimerEvent: {}
+[7.219007] (-) TimerEvent: {}
+[7.319356] (-) TimerEvent: {}
+[7.419852] (-) TimerEvent: {}
+[7.520159] (-) TimerEvent: {}
+[7.620844] (-) TimerEvent: {}
+[7.721114] (-) TimerEvent: {}
+[7.821409] (-) TimerEvent: {}
+[7.921686] (-) TimerEvent: {}
+[8.022007] (-) TimerEvent: {}
+[8.122303] (-) TimerEvent: {}
+[8.222588] (-) TimerEvent: {}
+[8.322836] (-) TimerEvent: {}
+[8.423088] (-) TimerEvent: {}
+[8.523322] (-) TimerEvent: {}
+[8.623545] (-) TimerEvent: {}
+[8.723750] (-) TimerEvent: {}
+[8.823996] (-) TimerEvent: {}
+[8.924210] (-) TimerEvent: {}
+[9.024510] (-) TimerEvent: {}
+[9.124776] (-) TimerEvent: {}
+[9.225014] (-) TimerEvent: {}
+[9.325250] (-) TimerEvent: {}
+[9.425522] (-) TimerEvent: {}
+[9.525841] (-) TimerEvent: {}
+[9.626110] (-) TimerEvent: {}
+[9.726412] (-) TimerEvent: {}
+[9.826699] (-) TimerEvent: {}
+[9.927042] (-) TimerEvent: {}
+[10.027349] (-) TimerEvent: {}
+[10.127644] (-) TimerEvent: {}
+[10.227906] (-) TimerEvent: {}
+[10.328151] (-) TimerEvent: {}
+[10.428594] (-) TimerEvent: {}
+[10.529290] (-) TimerEvent: {}
+[10.629633] (-) TimerEvent: {}
+[10.729930] (-) TimerEvent: {}
+[10.830225] (-) TimerEvent: {}
+[10.930485] (-) TimerEvent: {}
+[11.030728] (-) TimerEvent: {}
+[11.131010] (-) TimerEvent: {}
+[11.231282] (-) TimerEvent: {}
+[11.331493] (-) TimerEvent: {}
+[11.432067] (-) TimerEvent: {}
+[11.532952] (-) TimerEvent: {}
+[11.633417] (-) TimerEvent: {}
+[11.733691] (-) TimerEvent: {}
+[11.833938] (-) TimerEvent: {}
+[11.934456] (-) TimerEvent: {}
+[12.034916] (-) TimerEvent: {}
+[12.135225] (-) TimerEvent: {}
+[12.235544] (-) TimerEvent: {}
+[12.335974] (-) TimerEvent: {}
+[12.436462] (-) TimerEvent: {}
+[12.536768] (-) TimerEvent: {}
+[12.637018] (-) TimerEvent: {}
+[12.737477] (-) TimerEvent: {}
+[12.837815] (-) TimerEvent: {}
+[12.938226] (-) TimerEvent: {}
+[13.038584] (-) TimerEvent: {}
+[13.138954] (-) TimerEvent: {}
+[13.239321] (-) TimerEvent: {}
+[13.339680] (-) TimerEvent: {}
+[13.439984] (-) TimerEvent: {}
+[13.540574] (-) TimerEvent: {}
+[13.640811] (-) TimerEvent: {}
+[13.741063] (-) TimerEvent: {}
+[13.841523] (-) TimerEvent: {}
+[13.941834] (-) TimerEvent: {}
+[14.042106] (-) TimerEvent: {}
+[14.142304] (-) TimerEvent: {}
+[14.242497] (-) TimerEvent: {}
+[14.342694] (-) TimerEvent: {}
+[14.442946] (-) TimerEvent: {}
+[14.543128] (-) TimerEvent: {}
+[14.643319] (-) TimerEvent: {}
+[14.743486] (-) TimerEvent: {}
+[14.843806] (-) TimerEvent: {}
+[14.945267] (-) TimerEvent: {}
+[15.045560] (-) TimerEvent: {}
+[15.145857] (-) TimerEvent: {}
+[15.246194] (-) TimerEvent: {}
+[15.346558] (-) TimerEvent: {}
+[15.447020] (-) TimerEvent: {}
+[15.547347] (-) TimerEvent: {}
+[15.647869] (-) TimerEvent: {}
+[15.748148] (-) TimerEvent: {}
+[15.848600] (-) TimerEvent: {}
+[15.949116] (-) TimerEvent: {}
+[16.049633] (-) TimerEvent: {}
+[16.149943] (-) TimerEvent: {}
+[16.250305] (-) TimerEvent: {}
+[16.350647] (-) TimerEvent: {}
+[16.451115] (-) TimerEvent: {}
+[16.551566] (-) TimerEvent: {}
+[16.651794] (-) TimerEvent: {}
+[16.752025] (-) TimerEvent: {}
+[16.852603] (-) TimerEvent: {}
+[16.952943] (-) TimerEvent: {}
+[17.053279] (-) TimerEvent: {}
+[17.153665] (-) TimerEvent: {}
+[17.254163] (-) TimerEvent: {}
+[17.354439] (-) TimerEvent: {}
+[17.454678] (-) TimerEvent: {}
+[17.554938] (-) TimerEvent: {}
+[17.655265] (-) TimerEvent: {}
+[17.755517] (-) TimerEvent: {}
+[17.855798] (-) TimerEvent: {}
+[17.956042] (-) TimerEvent: {}
+[18.056324] (-) TimerEvent: {}
+[18.156500] (-) TimerEvent: {}
+[18.256717] (-) TimerEvent: {}
+[18.356962] (-) TimerEvent: {}
+[18.457185] (-) TimerEvent: {}
+[18.557475] (-) TimerEvent: {}
+[18.657772] (-) TimerEvent: {}
+[18.758013] (-) TimerEvent: {}
+[18.858260] (-) TimerEvent: {}
+[18.958509] (-) TimerEvent: {}
+[19.058988] (-) TimerEvent: {}
+[19.159278] (-) TimerEvent: {}
+[19.259557] (-) TimerEvent: {}
+[19.359866] (-) TimerEvent: {}
+[19.460168] (-) TimerEvent: {}
+[19.560401] (-) TimerEvent: {}
+[19.660724] (-) TimerEvent: {}
+[19.761037] (-) TimerEvent: {}
+[19.861318] (-) TimerEvent: {}
+[19.961564] (-) TimerEvent: {}
+[20.062154] (-) TimerEvent: {}
+[20.162371] (-) TimerEvent: {}
+[20.262593] (-) TimerEvent: {}
+[20.362970] (-) TimerEvent: {}
+[20.463517] (-) TimerEvent: {}
+[20.563994] (-) TimerEvent: {}
+[20.664285] (-) TimerEvent: {}
+[20.765328] (-) TimerEvent: {}
+[20.866274] (-) TimerEvent: {}
+[20.966483] (-) TimerEvent: {}
+[21.066914] (-) TimerEvent: {}
+[21.167226] (-) TimerEvent: {}
+[21.267737] (-) TimerEvent: {}
+[21.368972] (-) TimerEvent: {}
+[21.469209] (-) TimerEvent: {}
+[21.569498] (-) TimerEvent: {}
+[21.669932] (-) TimerEvent: {}
+[21.770354] (-) TimerEvent: {}
+[21.870787] (-) TimerEvent: {}
+[21.971089] (-) TimerEvent: {}
+[22.071355] (-) TimerEvent: {}
+[22.171824] (-) TimerEvent: {}
+[22.272164] (-) TimerEvent: {}
+[22.372421] (-) TimerEvent: {}
+[22.472699] (-) TimerEvent: {}
+[22.572914] (-) TimerEvent: {}
+[22.673112] (-) TimerEvent: {}
+[22.773309] (-) TimerEvent: {}
+[22.873490] (-) TimerEvent: {}
+[22.973774] (-) TimerEvent: {}
+[23.074051] (-) TimerEvent: {}
+[23.174267] (-) TimerEvent: {}
+[23.274643] (-) TimerEvent: {}
+[23.374864] (-) TimerEvent: {}
+[23.475101] (-) TimerEvent: {}
+[23.575374] (-) TimerEvent: {}
+[23.675664] (-) TimerEvent: {}
+[23.776158] (-) TimerEvent: {}
+[23.876400] (-) TimerEvent: {}
+[23.976612] (-) TimerEvent: {}
+[24.076896] (-) TimerEvent: {}
+[24.177360] (-) TimerEvent: {}
+[24.277730] (-) TimerEvent: {}
+[24.378008] (-) TimerEvent: {}
+[24.478205] (-) TimerEvent: {}
+[24.578358] (-) TimerEvent: {}
+[24.678519] (-) TimerEvent: {}
+[24.778753] (-) TimerEvent: {}
+[24.878959] (-) TimerEvent: {}
+[24.979157] (-) TimerEvent: {}
+[25.079351] (-) TimerEvent: {}
+[25.179550] (-) TimerEvent: {}
+[25.279735] (-) TimerEvent: {}
+[25.379925] (-) TimerEvent: {}
+[25.480159] (-) TimerEvent: {}
+[25.580411] (-) TimerEvent: {}
+[25.680669] (-) TimerEvent: {}
+[25.780844] (-) TimerEvent: {}
+[25.881053] (-) TimerEvent: {}
+[25.981233] (-) TimerEvent: {}
+[26.081430] (-) TimerEvent: {}
+[26.181599] (-) TimerEvent: {}
+[26.281772] (-) TimerEvent: {}
+[26.381986] (-) TimerEvent: {}
+[26.482184] (-) TimerEvent: {}
+[26.582367] (-) TimerEvent: {}
+[26.682576] (-) TimerEvent: {}
+[26.782778] (-) TimerEvent: {}
+[26.882959] (-) TimerEvent: {}
+[26.983169] (-) TimerEvent: {}
+[27.083372] (-) TimerEvent: {}
+[27.183583] (-) TimerEvent: {}
+[27.283816] (-) TimerEvent: {}
+[27.383990] (-) TimerEvent: {}
+[27.484133] (-) TimerEvent: {}
+[27.584343] (-) TimerEvent: {}
+[27.684589] (-) TimerEvent: {}
+[27.784846] (-) TimerEvent: {}
+[27.885072] (-) TimerEvent: {}
+[27.985706] (-) TimerEvent: {}
+[28.086016] (-) TimerEvent: {}
+[28.186274] (-) TimerEvent: {}
+[28.286512] (-) TimerEvent: {}
+[28.386751] (-) TimerEvent: {}
+[28.486978] (-) TimerEvent: {}
+[28.587209] (-) TimerEvent: {}
+[28.687454] (-) TimerEvent: {}
+[28.787691] (-) TimerEvent: {}
+[28.888059] (-) TimerEvent: {}
+[28.988305] (-) TimerEvent: {}
+[29.088524] (-) TimerEvent: {}
+[29.188731] (-) TimerEvent: {}
+[29.288910] (-) TimerEvent: {}
+[29.389123] (-) TimerEvent: {}
+[29.489371] (-) TimerEvent: {}
+[29.589665] (-) TimerEvent: {}
+[29.689831] (-) TimerEvent: {}
+[29.790033] (-) TimerEvent: {}
+[29.890249] (-) TimerEvent: {}
+[29.990457] (-) TimerEvent: {}
+[30.090658] (-) TimerEvent: {}
+[30.190863] (-) TimerEvent: {}
+[30.291067] (-) TimerEvent: {}
+[30.391277] (-) TimerEvent: {}
+[30.491480] (-) TimerEvent: {}
+[30.591657] (-) TimerEvent: {}
+[30.691841] (-) TimerEvent: {}
+[30.792018] (-) TimerEvent: {}
+[30.892230] (-) TimerEvent: {}
+[30.992445] (-) TimerEvent: {}
+[31.092656] (-) TimerEvent: {}
+[31.192883] (-) TimerEvent: {}
+[31.293113] (-) TimerEvent: {}
+[31.294972] (wheelchair_nav_bringup) CommandEnded: {'returncode': 0}
+[31.301037] (wheelchair_nav_bringup) JobEnded: {'identifier': 'wheelchair_nav_bringup', 'rc': 0}
+[31.301578] (-) EventReactorShutdown: {}

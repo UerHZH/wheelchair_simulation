@@ -1,0 +1,9 @@
+source;share/wheelchair_gazebo_sim/hook/pythonpath.ps1
+source;share/wheelchair_gazebo_sim/hook/pythonpath.dsv
+source;share/wheelchair_gazebo_sim/hook/pythonpath.sh
+source;share/wheelchair_gazebo_sim/hook/ament_prefix_path.ps1
+source;share/wheelchair_gazebo_sim/hook/ament_prefix_path.dsv
+source;share/wheelchair_gazebo_sim/hook/ament_prefix_path.sh
+source;../../build/wheelchair_gazebo_sim/share/wheelchair_gazebo_sim/hook/pythonpath_develop.ps1
+source;../../build/wheelchair_gazebo_sim/share/wheelchair_gazebo_sim/hook/pythonpath_develop.dsv
+source;../../build/wheelchair_gazebo_sim/share/wheelchair_gazebo_sim/hook/pythonpath_develop.sh

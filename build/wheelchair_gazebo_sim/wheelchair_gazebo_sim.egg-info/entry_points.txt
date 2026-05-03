@@ -1,0 +1,8 @@
+[console_scripts]
+cmd_vel_bridge = wheelchair_gazebo_sim.cmd_vel_bridge:main
+episode_reset_manager = wheelchair_gazebo_sim.episode_reset_manager:main
+publish_joint_states = wheelchair_gazebo_sim.publish_joint_states:main
+target_sender = wheelchair_gazebo_sim.target_sender:main
+torque_bridge = wheelchair_gazebo_sim.torque_bridge:main
+velocity_bridge = wheelchair_gazebo_sim.velocity_bridge:main
+

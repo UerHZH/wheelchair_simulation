@@ -1,0 +1,19 @@
+[0.678s] Invoking command in '/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim': PYTHONPATH=/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim/build --no-deps symlink_data
+[0.866s] running develop
+[0.988s] running egg_info
+[0.988s] writing wheelchair_gazebo_sim.egg-info/PKG-INFO
+[0.988s] writing dependency_links to wheelchair_gazebo_sim.egg-info/dependency_links.txt
+[0.988s] writing entry points to wheelchair_gazebo_sim.egg-info/entry_points.txt
+[0.988s] writing requirements to wheelchair_gazebo_sim.egg-info/requires.txt
+[0.989s] writing top-level names to wheelchair_gazebo_sim.egg-info/top_level.txt
+[0.990s] reading manifest file 'wheelchair_gazebo_sim.egg-info/SOURCES.txt'
+[0.991s] writing manifest file 'wheelchair_gazebo_sim.egg-info/SOURCES.txt'
+[0.992s] running build_ext
+[0.992s] Creating /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/python3.10/site-packages/wheelchair-gazebo-sim.egg-link (link to .)
+[0.993s] Installing publish_joint_states script to /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/wheelchair_gazebo_sim
+[0.993s] Installing target_sender script to /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/wheelchair_gazebo_sim
+[0.993s] Installing torque_bridge script to /home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/wheelchair_gazebo_sim
+[0.993s] 
+[0.993s] Installed /home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim
+[0.993s] running symlink_data
+[1.019s] Invoked command in '/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim' returned '0': PYTHONPATH=/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/hzh/wheelchair_simulation/install/wheelchair_gazebo_sim/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim/build --no-deps symlink_data
