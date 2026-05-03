@@ -1,0 +1,539 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <model name="wheelchair_nav">
+    <!-- Spawn slightly above ground to avoid initial interpenetration -->
+    <pose>0 0 0.38 0 0 0</pose>
+
+    <link name="base_link">
+      <inertial>
+        <!-- Shift COM slightly forward to avoid neutral rear-tip equilibrium -->
+        <pose>0.04 0 -0.12 0 0 0</pose>
+        <mass>58.0</mass>
+        <inertia>
+          <ixx>2.8</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>4.6</iyy>
+          <iyz>0</iyz>
+          <izz>6.3</izz>
+        </inertia>
+      </inertial>
+      <collision name="base_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.50 0.55 0.52</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="base_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.50 0.55 0.52</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.15 0.35 0.75 1.0</ambient>
+          <diffuse>0.15 0.35 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="seat_visual">
+        <pose>0.02 0 0.10 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.34 0.45 0.08</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.4 0.4 0.45 1.0</ambient>
+          <diffuse>0.4 0.4 0.45 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="backrest_visual">
+        <pose>-0.17 0 0.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.05 0.45 0.30</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.15 0.35 0.75 1.0</ambient>
+          <diffuse>0.15 0.35 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="left_armrest_visual">
+        <pose>0.0 0.28 0.08 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.25 0.03 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.5 0.5 0.5 1.0</ambient>
+          <diffuse>0.5 0.5 0.5 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="right_armrest_visual">
+        <pose>0.0 -0.28 0.08 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.25 0.03 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.5 0.5 0.5 1.0</ambient>
+          <diffuse>0.5 0.5 0.5 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <link name="imu_link">
+      <pose>0 0 0.08 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>0.000001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.000001</iyy>
+          <iyz>0</iyz>
+          <izz>0.000001</izz>
+        </inertia>
+      </inertial>
+      <visual name="imu_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.04 0.04 0.015</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.08 0.08 0.10 1.0</ambient>
+          <diffuse>0.08 0.08 0.10 1.0</diffuse>
+        </material>
+      </visual>
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200</update_rate>
+        <plugin filename="libgazebo_ros_imu_sensor.so" name="imu_plugin">
+          <ros>
+            <namespace>/</namespace>
+            <remapping>~/out:=imu/data</remapping>
+          </ros>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        </plugin>
+      </sensor>
+    </link>
+
+    <joint name="imu_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>imu_link</child>
+    </joint>
+
+    <link name="gps_link">
+      <pose>-0.10 0 0.30 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.05</mass>
+        <inertia>
+          <ixx>0.00001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.00001</iyy>
+          <iyz>0</iyz>
+          <izz>0.00001</izz>
+        </inertia>
+      </inertial>
+      <visual name="gps_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.025</radius>
+            <length>0.020</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.08 0.08 0.10 1.0</ambient>
+          <diffuse>0.08 0.08 0.10 1.0</diffuse>
+        </material>
+      </visual>
+      <sensor name="gps_sensor" type="gps">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <plugin filename="libgazebo_ros_gps_sensor.so" name="gps_plugin">
+          <ros>
+            <namespace>/</namespace>
+            <remapping>~/out:=gps/fix</remapping>
+            <remapping>~/velocity:=gps/velocity</remapping>
+          </ros>
+          <frame_name>gps_link</frame_name>
+        </plugin>
+      </sensor>
+    </link>
+
+    <joint name="gps_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>gps_link</child>
+    </joint>
+
+    <link name="depth_camera_link">
+      <pose>0.23 0 0.14 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.15</mass>
+        <inertia>
+          <ixx>0.00008</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.00008</iyy>
+          <iyz>0</iyz>
+          <izz>0.00008</izz>
+        </inertia>
+      </inertial>
+      <visual name="depth_camera_body_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.08 0.04 0.035</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.08 0.08 0.10 1.0</ambient>
+          <diffuse>0.08 0.08 0.10 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="depth_camera_lens_visual">
+        <pose>0.041 0 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.010</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.10 0.22 0.32 1.0</ambient>
+          <diffuse>0.10 0.22 0.32 1.0</diffuse>
+        </material>
+      </visual>
+      <sensor name="depth_camera_sensor" type="depth">
+        <always_on>true</always_on>
+        <update_rate>15</update_rate>
+        <visualize>true</visualize>
+        <camera>
+          <horizontal_fov>1.047</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.05</near>
+            <far>6.0</far>
+          </clip>
+        </camera>
+        <plugin filename="libgazebo_ros_camera.so" name="depth_camera_plugin">
+          <ros>
+            <namespace>/</namespace>
+          </ros>
+          <frame_name>depth_camera_optical_frame</frame_name>
+          <camera_name>depth_camera</camera_name>
+          <image_topic_name>depth_camera/image_raw</image_topic_name>
+          <camera_info_topic_name>depth_camera/camera_info</camera_info_topic_name>
+          <depth_image_topic_name>depth_camera/depth/image_raw</depth_image_topic_name>
+          <point_cloud_topic_name>depth_camera/points</point_cloud_topic_name>
+        </plugin>
+      </sensor>
+    </link>
+
+    <joint name="depth_camera_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>depth_camera_link</child>
+    </joint>
+
+    <link name="depth_camera_optical_frame">
+      <pose>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.0001</mass>
+        <inertia>
+          <ixx>0.0000001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0000001</iyy>
+          <iyz>0</iyz>
+          <izz>0.0000001</izz>
+        </inertia>
+      </inertial>
+    </link>
+
+    <joint name="depth_camera_optical_joint" type="fixed">
+      <parent>depth_camera_link</parent>
+      <child>depth_camera_optical_frame</child>
+      <pose>0 0 0 -1.57079632679 0 -1.57079632679</pose>
+    </joint>
+
+    <link name="left_wheel_link">
+      <pose>0 0.25 -0.22 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>2.0</mass>
+        <inertia>
+          <ixx>0.011458</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.022500</iyy>
+          <iyz>0</iyz>
+          <izz>0.011458</izz>
+        </inertia>
+      </inertial>
+      <collision name="left_wheel_collision">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.15</radius>
+            <length>0.05</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.0</mu>
+              <mu2>1.0</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>300000.0</kp>
+              <kd>1000.0</kd>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <visual name="left_wheel_visual">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.15</radius>
+            <length>0.05</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0.2 1.0</ambient>
+          <diffuse>0.2 0.2 0.2 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <joint name="left_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>left_wheel_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1000000.0</lower>
+          <upper>1000000.0</upper>
+          <effort>50</effort>
+          <velocity>1000</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20</damping>
+          <friction>0.05</friction>
+        </dynamics>
+      </axis>
+    </joint>
+
+    <link name="right_wheel_link">
+      <pose>0 -0.25 -0.22 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>2.0</mass>
+        <inertia>
+          <ixx>0.011458</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.022500</iyy>
+          <iyz>0</iyz>
+          <izz>0.011458</izz>
+        </inertia>
+      </inertial>
+      <collision name="right_wheel_collision">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.15</radius>
+            <length>0.05</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.0</mu>
+              <mu2>1.0</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>300000.0</kp>
+              <kd>1000.0</kd>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <visual name="right_wheel_visual">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.15</radius>
+            <length>0.05</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0.2 1.0</ambient>
+          <diffuse>0.2 0.2 0.2 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <joint name="right_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>right_wheel_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1000000.0</lower>
+          <upper>1000000.0</upper>
+          <effort>50</effort>
+          <velocity>1000</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20</damping>
+          <friction>0.05</friction>
+        </dynamics>
+      </axis>
+    </joint>
+
+    <link name="support_caster_link">
+      <pose>0.20 0 -0.30 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.8</mass>
+        <inertia>
+          <ixx>0.0010</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0010</iyy>
+          <iyz>0</iyz>
+          <izz>0.0010</izz>
+        </inertia>
+      </inertial>
+      <collision name="support_caster_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.07</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.05</mu>
+              <mu2>0.05</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>2000000.0</kp>
+              <kd>3000.0</kd>
+              <min_depth>0.004</min_depth>
+              <max_vel>0.0</max_vel>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <visual name="support_caster_visual">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.07</radius>
+            <length>0.040</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.95 0.95 1.0 0.45</ambient>
+          <diffuse>0.95 0.95 1.0 0.45</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <joint name="support_caster_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>support_caster_link</child>
+    </joint>
+
+    <link name="support_caster_rear_link">
+      <pose>-0.20 0 -0.30 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.8</mass>
+        <inertia>
+          <ixx>0.0010</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0010</iyy>
+          <iyz>0</iyz>
+          <izz>0.0010</izz>
+        </inertia>
+      </inertial>
+      <collision name="support_caster_rear_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.07</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.05</mu>
+              <mu2>0.05</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>2000000.0</kp>
+              <kd>3000.0</kd>
+              <min_depth>0.004</min_depth>
+              <max_vel>0.0</max_vel>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <visual name="support_caster_rear_visual">
+        <pose>0 0 0 1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.07</radius>
+            <length>0.040</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.95 0.95 1.0 0.45</ambient>
+          <diffuse>0.95 0.95 1.0 0.45</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <joint name="support_caster_rear_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>support_caster_rear_link</child>
+    </joint>
+
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+      <parameters>__CONTROLLERS_FILE__</parameters>
+    </plugin>
+  </model>
+</sdf>

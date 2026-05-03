@@ -12,9 +12,11 @@
   <depend>sensor_msgs</depend>
   <depend>nav_msgs</depend>
   <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
   <depend>tf2_ros</depend>
   <depend>robot_state_publisher</depend>
   <depend>gazebo_ros</depend>
+  <depend>gazebo_msgs</depend>
   <depend>gazebo_ros2_control</depend>
   <depend>ros2_control</depend>
   <depend>effort_controllers</depend>

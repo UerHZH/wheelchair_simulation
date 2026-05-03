@@ -198,6 +198,32 @@ ros2 control list_controllers
 ros2 control list_hardware_interfaces
 ```
 
+### 全栈快速重启
+```bash
+# 在工作空间根目录执行：
+bash scripts/reset_sim_fast.sh
+```
+
+该脚本现在会：
+- 终止当前 Gazebo / ros2_control / torque_bridge / 控制器进程组，
+- 重新执行 `ros2 launch wheelchair_gazebo_sim sim.launch.py ...`，
+- 等待 `/controller_manager`、`joint_state_broadcaster`、`effort_controller`、`/odom`、`/imu/data` 就绪，
+- 在启用 LQR 时额外等待 `/lqr_controller/set_parameters` 可用。
+
+这样做比仅调用 Gazebo reset service 更慢，但能清掉 `torque_bridge` 和 `lqr_controller` 的进程内状态，适合 RL/CEM 调参和重复 episode。
+
+常用参数：
+```bash
+# 启动 LQR，但不启动内置 target_sender
+bash scripts/reset_sim_fast.sh --run-lqr true --target-sender false
+
+# 就绪后保持暂停，便于先改参数再继续
+bash scripts/reset_sim_fast.sh --keep-paused
+
+# 透传额外 launch 参数
+bash scripts/reset_sim_fast.sh --launch-arg world_file:=/tmp/custom.world
+```
+
 ---
 
 ## ⚠️ 注意事项

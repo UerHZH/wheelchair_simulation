@@ -14,6 +14,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/launch',  glob('launch/*.py')),
         ('share/' + package_name + '/models/wheelchair', glob('models/wheelchair/*')),
+        ('share/' + package_name + '/models/wheelchair_nav', glob('models/wheelchair_nav/*')),
         ('share/' + package_name + '/urdf',    glob('urdf/*.xacro')),
         ('share/' + package_name + '/config',  glob('config/*.yaml')),
         ('share/' + package_name + '/worlds',  glob('worlds/*')),
@@ -28,8 +29,11 @@ setup(
     entry_points={
         'console_scripts': [
             'torque_bridge = wheelchair_gazebo_sim.torque_bridge:main',
+            'velocity_bridge = wheelchair_gazebo_sim.velocity_bridge:main',
+            'cmd_vel_bridge = wheelchair_gazebo_sim.cmd_vel_bridge:main',
             'target_sender = wheelchair_gazebo_sim.target_sender:main',
             'publish_joint_states = wheelchair_gazebo_sim.publish_joint_states:main',
+            'episode_reset_manager = wheelchair_gazebo_sim.episode_reset_manager:main',
         ],
     },
 )
