@@ -415,7 +415,7 @@
     </joint>
 
     <link name="support_caster_link">
-      <pose>0.20 0 -0.30 0 0 0</pose>
+      <pose>0.20 0 -0.295 0 0 0</pose>
       <inertial>
         <pose>0 0 0 0 0 0</pose>
         <mass>0.8</mass>
@@ -438,16 +438,16 @@
         <surface>
           <friction>
             <ode>
-              <mu>0.05</mu>
-              <mu2>0.05</mu2>
+              <mu>0.03</mu>
+              <mu2>0.03</mu2>
             </ode>
           </friction>
           <contact>
             <ode>
-              <kp>2000000.0</kp>
-              <kd>3000.0</kd>
+              <kp>500000.0</kp>
+              <kd>800.0</kd>
               <min_depth>0.004</min_depth>
-              <max_vel>0.0</max_vel>
+              <max_vel>0.2</max_vel>
             </ode>
           </contact>
         </surface>
@@ -473,7 +473,7 @@
     </joint>
 
     <link name="support_caster_rear_link">
-      <pose>-0.20 0 -0.30 0 0 0</pose>
+      <pose>-0.20 0 -0.295 0 0 0</pose>
       <inertial>
         <pose>0 0 0 0 0 0</pose>
         <mass>0.8</mass>
@@ -496,16 +496,16 @@
         <surface>
           <friction>
             <ode>
-              <mu>0.05</mu>
-              <mu2>0.05</mu2>
+              <mu>0.03</mu>
+              <mu2>0.03</mu2>
             </ode>
           </friction>
           <contact>
             <ode>
-              <kp>2000000.0</kp>
-              <kd>3000.0</kd>
+              <kp>500000.0</kp>
+              <kd>800.0</kd>
               <min_depth>0.004</min_depth>
-              <max_vel>0.0</max_vel>
+              <max_vel>0.2</max_vel>
             </ode>
           </contact>
         </surface>

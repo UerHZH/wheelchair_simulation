@@ -17,6 +17,7 @@ from launch.actions import (
     DeclareLaunchArgument,
     ExecuteProcess,
     IncludeLaunchDescription,
+    LogInfo,
     OpaqueFunction,
     RegisterEventHandler,
     SetEnvironmentVariable,
@@ -145,7 +146,10 @@ def _launch_setup(context, *args, **kwargs):
 
     xacro_file = os.path.join(pkg_share, 'urdf', variant['xacro'])
     model_template = os.path.join(pkg_share, 'models', variant['model_subdir'], 'model.sdf.in')
-    world_path = world_file_override or _runtime_world_path(base_world, model_template, controllers_file)
+    selected_world = world_file_override or base_world
+    if not os.path.isfile(selected_world):
+        raise RuntimeError(f'World file not found: {selected_world}')
+    world_path = _runtime_world_path(selected_world, model_template, controllers_file)
     robot_description = _robot_description_xml(xacro_file, controllers_file)
 
     gzserver = IncludeLaunchDescription(
@@ -162,7 +166,10 @@ def _launch_setup(context, *args, **kwargs):
         }.items(),
     )
 
-    actions = [gzserver]
+    actions = [
+        LogInfo(msg=f'[sim.launch] model_variant={model_variant} model={variant["model_name"]} world={world_path}')
+    ]
+    actions.append(gzserver)
 
     if gazebo_gui_enabled:
         gzclient_env = {
@@ -411,6 +418,9 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'ros_localhost_only', default_value='1',
             description='是否仅使用本机回环网络（1=是，0=否）'),
+        DeclareLaunchArgument(
+            'gazebo_master_uri', default_value='http://127.0.0.1:11345',
+            description='Gazebo master URI; change port when 11345 is occupied'),
     ]
 
     return LaunchDescription(
@@ -422,6 +432,10 @@ def generate_launch_description():
             SetEnvironmentVariable(
                 name='ROS_LOCALHOST_ONLY',
                 value=LaunchConfiguration('ros_localhost_only'),
+            ),
+            SetEnvironmentVariable(
+                name='GAZEBO_MASTER_URI',
+                value=LaunchConfiguration('gazebo_master_uri'),
             ),
             SetEnvironmentVariable(
                 name='GAZEBO_LOG_PATH',

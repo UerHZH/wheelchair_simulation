@@ -32,8 +32,8 @@
   <xacro:property name="caster_mass" value="0.8"/>
   <xacro:property name="caster_x" value="0.20"/>
   <xacro:property name="caster_rear_x" value="-0.20"/>
-  <!-- Keep caster contact plane aligned with main wheel contact plane -->
-  <xacro:property name="caster_z" value="-0.30"/>
+  <!-- Slightly raise caster to reduce steering drag while keeping support -->
+  <xacro:property name="caster_z" value="-0.295"/>
 
   <xacro:property name="imu_z" value="0.08"/>
   <xacro:property name="gps_x" value="-0.10"/>
@@ -513,21 +513,21 @@
 
   <xacro:if value="$(arg enable_support_caster)">
     <gazebo reference="support_caster_link">
-      <mu1>0.05</mu1>
-      <mu2>0.05</mu2>
-      <kp>2000000.0</kp>
-      <kd>3000.0</kd>
+      <mu1>0.03</mu1>
+      <mu2>0.03</mu2>
+      <kp>500000.0</kp>
+      <kd>800.0</kd>
       <minDepth>0.004</minDepth>
-      <maxVel>0.0</maxVel>
+      <maxVel>0.2</maxVel>
     </gazebo>
 
     <gazebo reference="support_caster_rear_link">
-      <mu1>0.05</mu1>
-      <mu2>0.05</mu2>
-      <kp>2000000.0</kp>
-      <kd>3000.0</kd>
+      <mu1>0.03</mu1>
+      <mu2>0.03</mu2>
+      <kp>500000.0</kp>
+      <kd>800.0</kd>
       <minDepth>0.004</minDepth>
-      <maxVel>0.0</maxVel>
+      <maxVel>0.2</maxVel>
     </gazebo>
   </xacro:if>
 

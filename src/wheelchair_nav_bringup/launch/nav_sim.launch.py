@@ -28,6 +28,8 @@ def generate_launch_description():
     nav_rviz = LaunchConfiguration('nav_rviz')
     rviz_config_file = LaunchConfiguration('rviz_config')
     gazebo_gui = LaunchConfiguration('gazebo_gui')
+    world_file = LaunchConfiguration('world_file')
+    gazebo_master_uri = LaunchConfiguration('gazebo_master_uri')
     use_gps_initialpose = LaunchConfiguration('use_gps_initialpose')
     use_ekf = LaunchConfiguration('use_ekf')
     ekf_params_file = LaunchConfiguration('ekf_params_file')
@@ -72,9 +74,19 @@ def generate_launch_description():
         default_value='true',
         description='Launch Gazebo GUI',
     )
+    declare_world_file = DeclareLaunchArgument(
+        'world_file',
+        default_value='',
+        description='Gazebo world file path, empty means use sim.launch.py default world',
+    )
+    declare_gazebo_master_uri = DeclareLaunchArgument(
+        'gazebo_master_uri',
+        default_value='http://127.0.0.1:11345',
+        description='Gazebo master URI; set another port if default is occupied',
+    )
     declare_use_gps_initialpose = DeclareLaunchArgument(
         'use_gps_initialpose',
-        default_value='true',
+        default_value='false',
         description='Publish /initialpose from GPS to auto-initialize AMCL',
     )
     declare_use_ekf = DeclareLaunchArgument(
@@ -98,29 +110,54 @@ def generate_launch_description():
             'run_cascade': 'false',
             'run_rviz': 'false',
             'gazebo_gui': gazebo_gui,
+            'world_file': world_file,
+            'gazebo_master_uri': gazebo_master_uri,
             'use_ekf_odom': use_ekf,
             'ros_localhost_only': '1',
             'rmw_implementation': 'rmw_fastrtps_cpp',
         }.items(),
     )
 
-    depthimage_to_laserscan = Node(
+    depthimage_to_laserscan_local = Node(
         package='depthimage_to_laserscan',
         executable='depthimage_to_laserscan_node',
-        name='depthimage_to_laserscan',
+        name='depthimage_to_laserscan_local',
         output='screen',
         parameters=[{
             'use_sim_time': use_sim_time,
             'scan_time': 0.15,
-            'range_min': 0.1,
+            # Narrow the scan band and ignore very near returns to avoid projecting the floor
+            # into /scan, which can make Nav2 believe the path ahead is blocked.
+            'range_min': 0.30,
             'range_max': 4.0,
-            'scan_height': 10,
+            'scan_height': 1,
             'output_frame': 'base_link',
         }],
         remappings=[
             ('depth', '/depth_camera/depth/image_raw'),
             ('depth_camera_info', '/depth_camera/camera_info'),
             ('scan', '/scan'),
+        ],
+    )
+
+    depthimage_to_laserscan_amcl = Node(
+        package='depthimage_to_laserscan',
+        executable='depthimage_to_laserscan_node',
+        name='depthimage_to_laserscan_amcl',
+        output='screen',
+        parameters=[{
+            'use_sim_time': use_sim_time,
+            'scan_time': 0.15,
+            # AMCL benefits from denser scan evidence than a single image row.
+            'range_min': 0.45,
+            'range_max': 4.0,
+            'scan_height': 24,
+            'output_frame': 'base_link',
+        }],
+        remappings=[
+            ('depth', '/depth_camera/depth/image_raw'),
+            ('depth_camera_info', '/depth_camera/camera_info'),
+            ('scan', '/scan_amcl'),
         ],
     )
 
@@ -207,15 +244,17 @@ def generate_launch_description():
         declare_run_rviz,
         declare_rviz_config,
         declare_gazebo_gui,
+        declare_world_file,
+        declare_gazebo_master_uri,
         declare_use_gps_initialpose,
         declare_use_ekf,
         declare_ekf_params,
         sim_launch,
-        depthimage_to_laserscan,
+        depthimage_to_laserscan_local,
+        depthimage_to_laserscan_amcl,
         localization_launch,
         gps_fusion_launch,
         gps_initialpose,
         navigation_launch,
         rviz,
     ])
-

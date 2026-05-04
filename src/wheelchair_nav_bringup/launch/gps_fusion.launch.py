@@ -18,30 +18,19 @@ def generate_launch_description():
         description='Full path to robot_localization params',
     )
 
-    ekf_filter = Node(
+    ekf_filter_odom = Node(
         package='robot_localization',
         executable='ekf_node',
-        name='ekf_filter_node',
-        output='screen',
-        parameters=[params_file, {'use_sim_time': use_sim_time}],
-    )
-
-    navsat_transform = Node(
-        package='robot_localization',
-        executable='navsat_transform_node',
-        name='navsat_transform',
+        name='ekf_filter_node_odom',
         output='screen',
         parameters=[params_file, {'use_sim_time': use_sim_time}],
         remappings=[
-            ('gps/fix', '/gps/fix'),
-            ('imu', '/imu/data'),
-            ('odometry/filtered', '/odometry/filtered'),
+            ('odometry/filtered', '/odometry/local'),
         ],
     )
 
     return LaunchDescription([
         declare_use_sim_time,
         declare_params_file,
-        ekf_filter,
-        navsat_transform,
+        ekf_filter_odom,
     ])

@@ -5,7 +5,7 @@
 # It standardizes ROS 2 middleware/network settings so all terminals
 # join the same ROS graph for this simulation workspace.
 
-set -euo pipefail
+# set -euo pipefail
 
 export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 export ROS_LOCALHOST_ONLY=1

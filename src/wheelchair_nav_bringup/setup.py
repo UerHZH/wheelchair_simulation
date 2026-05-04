@@ -24,6 +24,7 @@ setup(
     entry_points={
         'console_scripts': [
             'gps_initialpose_bridge = wheelchair_nav_bringup.gps_initialpose_bridge:main',
+            'gps_map_odom_bridge = wheelchair_nav_bringup.gps_map_odom_bridge:main',
         ],
     },
 )
