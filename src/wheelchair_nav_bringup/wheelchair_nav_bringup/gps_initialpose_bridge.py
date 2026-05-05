@@ -17,6 +17,8 @@ class GpsInitialPoseBridge(Node):
         self.declare_parameter('frame_id', 'map')
         self.declare_parameter('publish_hz', 1.0)
         self.declare_parameter('use_imu_yaw', True)
+        self.declare_parameter('position_convention', 'enu')
+        self.declare_parameter('yaw_convention', 'enu')
         self.declare_parameter('only_once', True)
         self.declare_parameter('covariance_xy', 0.15)
         self.declare_parameter('covariance_yaw', 0.25)
@@ -32,6 +34,8 @@ class GpsInitialPoseBridge(Node):
         self.frame_id = str(self.get_parameter('frame_id').value)
         self.publish_hz = max(0.1, float(self.get_parameter('publish_hz').value))
         self.use_imu_yaw = bool(self.get_parameter('use_imu_yaw').value)
+        self.position_convention = str(self.get_parameter('position_convention').value).lower()
+        self.yaw_convention = str(self.get_parameter('yaw_convention').value).lower()
         self.only_once = bool(self.get_parameter('only_once').value)
         self.covariance_xy = float(self.get_parameter('covariance_xy').value)
         self.covariance_yaw = float(self.get_parameter('covariance_yaw').value)
@@ -54,8 +58,14 @@ class GpsInitialPoseBridge(Node):
 
         self.get_logger().info(
             f'gps_initialpose_bridge started gps={self.gps_topic} imu={self.imu_topic} '
-            f'initialpose={self.initialpose_topic} frame={self.frame_id}'
+            f'initialpose={self.initialpose_topic} frame={self.frame_id} '
+            f'position_convention={self.position_convention} yaw_convention={self.yaw_convention}'
         )
+
+    @staticmethod
+    def _normalize_convention(raw: str) -> str:
+        val = raw.strip().lower()
+        return val if val in ('enu', 'ned') else 'enu'
 
     def _imu_cb(self, msg: Imu):
         if not self.use_imu_yaw:
@@ -66,7 +76,11 @@ class GpsInitialPoseBridge(Node):
         qw = msg.orientation.w
         siny_cosp = 2.0 * (qw * qz + qx * qy)
         cosy_cosp = 1.0 - 2.0 * (qy * qy + qz * qz)
-        self.latest_yaw = math.atan2(siny_cosp, cosy_cosp)
+        yaw = math.atan2(siny_cosp, cosy_cosp)
+        yaw_convention = self._normalize_convention(self.yaw_convention)
+        if yaw_convention == 'ned':
+            yaw = (math.pi * 0.5) - yaw
+        self.latest_yaw = math.atan2(math.sin(yaw), math.cos(yaw))
 
     def _gps_cb(self, msg: NavSatFix):
         if msg.status.status == NavSatStatus.STATUS_NO_FIX:
@@ -81,7 +95,12 @@ class GpsInitialPoseBridge(Node):
             self.origin_lon = lon
             self.get_logger().info(f'GPS origin locked at lat={lat:.9f}, lon={lon:.9f}')
 
-        x, y = self._latlon_to_local_xy(lat, lon, self.origin_lat, self.origin_lon)
+        east, north = self._latlon_to_local_xy(lat, lon, self.origin_lat, self.origin_lon)
+        pos_convention = self._normalize_convention(self.position_convention)
+        if pos_convention == 'ned':
+            x, y = north, east
+        else:
+            x, y = east, north
         if self.swap_xy:
             x, y = y, x
         x *= self.x_sign

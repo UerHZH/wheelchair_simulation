@@ -32,10 +32,10 @@ ekf_filter_node_odom:
 
 ekf_filter_node_map:
   ros__parameters:
-    frequency: 20.0
+    frequency: 30.0
     sensor_timeout: 0.3
     two_d_mode: true
-    publish_tf: true
+    publish_tf: false
     map_frame: map
     odom_frame: odom
     base_link_frame: base_link
@@ -57,6 +57,6 @@ ekf_filter_node_map:
                    false, false, false,
                    false, false, false,
                    false, false, false]
-    odom1_queue_size: 20
+    odom1_queue_size: 30
     odom1_differential: false
     odom1_relative: false

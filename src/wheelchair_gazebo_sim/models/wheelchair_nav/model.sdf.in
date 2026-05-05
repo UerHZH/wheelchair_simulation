@@ -438,8 +438,8 @@
         <surface>
           <friction>
             <ode>
-              <mu>0.03</mu>
-              <mu2>0.03</mu2>
+              <mu>0.0</mu>
+              <mu2>0.0</mu2>
             </ode>
           </friction>
           <contact>
@@ -461,8 +461,8 @@
           </cylinder>
         </geometry>
         <material>
-          <ambient>0.95 0.95 1.0 0.45</ambient>
-          <diffuse>0.95 0.95 1.0 0.45</diffuse>
+          <ambient>0.95 0.95 1.0 0.0</ambient>
+          <diffuse>0.95 0.95 1.0 0.0</diffuse>
         </material>
       </visual>
     </link>
@@ -496,8 +496,8 @@
         <surface>
           <friction>
             <ode>
-              <mu>0.03</mu>
-              <mu2>0.03</mu2>
+              <mu>0.0</mu>
+              <mu2>0.0</mu2>
             </ode>
           </friction>
           <contact>
@@ -519,8 +519,8 @@
           </cylinder>
         </geometry>
         <material>
-          <ambient>0.95 0.95 1.0 0.45</ambient>
-          <diffuse>0.95 0.95 1.0 0.45</diffuse>
+          <ambient>0.95 0.95 1.0 0.0</ambient>
+          <diffuse>0.95 0.95 1.0 0.0</diffuse>
         </material>
       </visual>
     </link>

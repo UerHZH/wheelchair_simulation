@@ -100,6 +100,21 @@ def _runtime_world_path(base_world_file: str, model_template_file: str, controll
     if model is None or model.tag != 'model':
         raise RuntimeError(f'Invalid model template: {model_template_file}')
 
+    if world.find("./plugin[@name='gazebo_ros_state']") is None:
+        state_plugin = ET.Element(
+            'plugin',
+            {
+                'name': 'gazebo_ros_state',
+                'filename': 'libgazebo_ros_state.so',
+            },
+        )
+        ros = ET.SubElement(state_plugin, 'ros')
+        namespace = ET.SubElement(ros, 'namespace')
+        namespace.text = '/gazebo'
+        update_rate = ET.SubElement(state_plugin, 'update_rate')
+        update_rate.text = '50.0'
+        world.insert(0, state_plugin)
+
     world.append(model)
 
     runtime_world_path = f'/tmp/wheelchair_runtime_world_{os.getpid()}.sdf'
@@ -127,6 +142,9 @@ def _launch_setup(context, *args, **kwargs):
     run_cascade_enabled = _as_bool(LaunchConfiguration('run_cascade').perform(context))
     use_target_sender_enabled = _as_bool(LaunchConfiguration('use_target_sender').perform(context))
     use_ekf_odom_enabled = _as_bool(LaunchConfiguration('use_ekf_odom').perform(context))
+    kill_existing_gazebo_enabled = _as_bool(
+        LaunchConfiguration('kill_existing_gazebo').perform(context)
+    )
     gazebo_gui_enabled = _as_bool(LaunchConfiguration('gazebo_gui').perform(context))
     run_rviz_enabled = _as_bool(LaunchConfiguration('run_rviz').perform(context))
     gazebo_software_rendering_enabled = _as_bool(
@@ -169,7 +187,22 @@ def _launch_setup(context, *args, **kwargs):
     actions = [
         LogInfo(msg=f'[sim.launch] model_variant={model_variant} model={variant["model_name"]} world={world_path}')
     ]
-    actions.append(gzserver)
+    if kill_existing_gazebo_enabled:
+        kill_existing = ExecuteProcess(
+            cmd=['bash', '-lc', 'pkill -9 -f gzserver || true; pkill -9 -f gzclient || true'],
+            output='screen',
+        )
+        actions.append(kill_existing)
+        actions.append(
+            RegisterEventHandler(
+                event_handler=OnProcessExit(
+                    target_action=kill_existing,
+                    on_exit=[gzserver],
+                )
+            )
+        )
+    else:
+        actions.append(gzserver)
 
     if gazebo_gui_enabled:
         gzclient_env = {
@@ -248,6 +281,10 @@ def _launch_setup(context, *args, **kwargs):
                 'odom_frame': 'odom',
                 'base_frame': 'base_link',
                 'publish_tf': not use_ekf_odom_enabled,
+                'model_name': variant['model_name'],
+                'use_ground_truth_pose': True,
+                'left_wheel_velocity_sign': -1.0,
+                'right_wheel_velocity_sign': -1.0,
                 'use_sim_time': True,
             }],
         )
@@ -261,6 +298,8 @@ def _launch_setup(context, *args, **kwargs):
             parameters=[{
                 'wheel_radius': variant['wheel_radius'],
                 'wheel_track': variant['wheel_track'],
+                'left_wheel_command_sign': 1.0,
+                'right_wheel_command_sign': 1.0,
                 'use_sim_time': True,
             }],
         )
@@ -421,6 +460,9 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'gazebo_master_uri', default_value='http://127.0.0.1:11345',
             description='Gazebo master URI; change port when 11345 is occupied'),
+        DeclareLaunchArgument(
+            'kill_existing_gazebo', default_value='true',
+            description='Kill existing gzserver/gzclient before launching to avoid master port conflicts'),
     ]
 
     return LaunchDescription(

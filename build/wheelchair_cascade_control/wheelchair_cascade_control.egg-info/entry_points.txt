@@ -1,4 +1,0 @@
-[console_scripts]
-cascade_controller = wheelchair_cascade_control.cascade_controller:main
-rl_cascade_cem_tuner = wheelchair_cascade_control.rl_cascade_cem_tuner:main
-

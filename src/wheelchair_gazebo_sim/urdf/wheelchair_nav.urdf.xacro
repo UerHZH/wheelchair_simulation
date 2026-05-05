@@ -10,7 +10,7 @@
   <xacro:arg name="enable_wheels" default="true"/>
   <xacro:arg name="enable_ros2_control" default="true"/>
   <xacro:arg name="enable_gazebo_materials" default="true"/>
-  <xacro:arg name="enable_support_caster" default="true"/>
+  <xacro:arg name="enable_support_caster" default="false"/>
   <xacro:arg name="enable_gps_sensor" default="true"/>
   <xacro:arg name="enable_depth_camera" default="true"/>
 
@@ -51,7 +51,7 @@
     <color rgba="0.6 0.6 0.6 1.0"/>
   </material>
   <material name="caster_transparent">
-    <color rgba="0.95 0.95 1.0 0.45"/>
+    <color rgba="0.95 0.95 1.0 0.0"/>
   </material>
   <material name="sensor_black">
     <color rgba="0.08 0.08 0.10 1.0"/>
@@ -513,8 +513,8 @@
 
   <xacro:if value="$(arg enable_support_caster)">
     <gazebo reference="support_caster_link">
-      <mu1>0.03</mu1>
-      <mu2>0.03</mu2>
+      <mu1>0.0</mu1>
+      <mu2>0.0</mu2>
       <kp>500000.0</kp>
       <kd>800.0</kd>
       <minDepth>0.004</minDepth>
@@ -522,8 +522,8 @@
     </gazebo>
 
     <gazebo reference="support_caster_rear_link">
-      <mu1>0.03</mu1>
-      <mu2>0.03</mu2>
+      <mu1>0.0</mu1>
+      <mu2>0.0</mu2>
       <kp>500000.0</kp>
       <kd>800.0</kd>
       <minDepth>0.004</minDepth>

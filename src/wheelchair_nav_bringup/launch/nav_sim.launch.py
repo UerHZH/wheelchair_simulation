@@ -5,8 +5,8 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
+from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch_ros.actions import LifecycleNode, Node
 
 
 
@@ -30,8 +30,10 @@ def generate_launch_description():
     gazebo_gui = LaunchConfiguration('gazebo_gui')
     world_file = LaunchConfiguration('world_file')
     gazebo_master_uri = LaunchConfiguration('gazebo_master_uri')
+    map_to_odom_yaw = LaunchConfiguration('map_to_odom_yaw')
     use_gps_initialpose = LaunchConfiguration('use_gps_initialpose')
     use_ekf = LaunchConfiguration('use_ekf')
+    use_amcl = LaunchConfiguration('use_amcl')
     ekf_params_file = LaunchConfiguration('ekf_params_file')
 
     declare_use_sim_time = DeclareLaunchArgument(
@@ -84,15 +86,25 @@ def generate_launch_description():
         default_value='http://127.0.0.1:11345',
         description='Gazebo master URI; set another port if default is occupied',
     )
+    declare_map_to_odom_yaw = DeclareLaunchArgument(
+        'map_to_odom_yaw',
+        default_value='0.0',
+        description='Static map->odom yaw (rad) used in EKF mode',
+    )
     declare_use_gps_initialpose = DeclareLaunchArgument(
         'use_gps_initialpose',
-        default_value='false',
+        default_value='true',
         description='Publish /initialpose from GPS to auto-initialize AMCL',
+    )
+    declare_use_amcl = DeclareLaunchArgument(
+        'use_amcl',
+        default_value='false',
+        description='Use AMCL localization instead of EKF fusion',
     )
     declare_use_ekf = DeclareLaunchArgument(
         'use_ekf',
         default_value='true',
-        description='Enable robot_localization EKF + navsat_transform',
+        description='Enable robot_localization EKF fusion localization',
     )
     declare_ekf_params = DeclareLaunchArgument(
         'ekf_params_file',
@@ -171,6 +183,48 @@ def generate_launch_description():
             'amcl_params_file': amcl_params_file,
             'map_server_params_file': map_server_params_file,
         }.items(),
+        condition=IfCondition(use_amcl),
+    )
+
+    map_server_ekf = LifecycleNode(
+        package='nav2_map_server',
+        executable='map_server',
+        name='map_server',
+        namespace='',
+        output='screen',
+        parameters=[
+            map_server_params_file,
+            {
+                'use_sim_time': use_sim_time,
+                'yaml_filename': map_yaml_file,
+            },
+        ],
+        condition=IfCondition(use_ekf),
+    )
+
+    map_to_odom_ekf_identity = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        arguments=[
+            '--x', '0', '--y', '0', '--z', '0',
+            '--roll', '0', '--pitch', '0', '--yaw', map_to_odom_yaw,
+            '--frame-id', 'map', '--child-frame-id', 'odom'
+        ],
+        output='screen',
+        condition=IfCondition(use_ekf),
+    )
+
+    lifecycle_manager_map_only_ekf = Node(
+        package='nav2_lifecycle_manager',
+        executable='lifecycle_manager',
+        name='lifecycle_manager_localization',
+        output='screen',
+        parameters=[{
+            'use_sim_time': use_sim_time,
+            'autostart': True,
+            'node_names': ['map_server'],
+        }],
+        condition=IfCondition(use_ekf),
     )
 
     gps_initialpose = Node(
@@ -185,6 +239,8 @@ def generate_launch_description():
             'publish_hz': 1.0,
             'only_once': True,
             'use_imu_yaw': True,
+            'position_convention': 'enu',
+            'yaw_convention': 'enu',
             'covariance_xy': 0.15,
             'covariance_yaw': 0.25,
             'swap_xy': False,
@@ -193,7 +249,14 @@ def generate_launch_description():
             'yaw_sign': 1.0,
             'yaw_offset_deg': 0.0,
         }, {'use_sim_time': use_sim_time}],
-        condition=IfCondition(use_gps_initialpose),
+        # Initial pose injection is only needed in AMCL mode.
+        # Launch args are strings ("true"/"false"), so compare as strings here.
+        condition=IfCondition(
+            PythonExpression([
+                '"', use_gps_initialpose, '" == "true" and "',
+                use_amcl, '" == "true"',
+            ])
+        ),
     )
 
     gps_fusion_launch = IncludeLaunchDescription(
@@ -209,7 +272,7 @@ def generate_launch_description():
 
     navigation_launch = TimerAction(
         # Let Gazebo + map_server + AMCL settle before Nav2 servers activate.
-        period=8.0,
+        period=12.0,
         actions=[IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 os.path.join(bringup_share, 'launch', 'navigation.launch.py')
@@ -246,13 +309,18 @@ def generate_launch_description():
         declare_gazebo_gui,
         declare_world_file,
         declare_gazebo_master_uri,
+        declare_map_to_odom_yaw,
         declare_use_gps_initialpose,
+        declare_use_amcl,
         declare_use_ekf,
         declare_ekf_params,
         sim_launch,
         depthimage_to_laserscan_local,
         depthimage_to_laserscan_amcl,
         localization_launch,
+        map_server_ekf,
+        map_to_odom_ekf_identity,
+        lifecycle_manager_map_only_ekf,
         gps_fusion_launch,
         gps_initialpose,
         navigation_launch,

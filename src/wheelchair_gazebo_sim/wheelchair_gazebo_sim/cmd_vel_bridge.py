@@ -19,6 +19,8 @@ class CmdVelBridge(Node):
         self.declare_parameter('wheel_track', 0.50)
         self.declare_parameter('cmd_vel_topic', '/cmd_vel')
         self.declare_parameter('cmd_wheel_vel_topic', '/cmd_wheel_vel')
+        self.declare_parameter('left_wheel_command_sign', 1.0)
+        self.declare_parameter('right_wheel_command_sign', 1.0)
         self.declare_parameter('max_linear_velocity', 0.60)
         self.declare_parameter('max_angular_velocity', 1.50)
         self.declare_parameter('publish_zero_on_timeout', True)
@@ -29,6 +31,12 @@ class CmdVelBridge(Node):
         self.wheel_track = float(self.get_parameter('wheel_track').value)
         self.cmd_vel_topic = str(self.get_parameter('cmd_vel_topic').value)
         self.cmd_wheel_vel_topic = str(self.get_parameter('cmd_wheel_vel_topic').value)
+        self.left_wheel_command_sign = float(
+            self.get_parameter('left_wheel_command_sign').value
+        )
+        self.right_wheel_command_sign = float(
+            self.get_parameter('right_wheel_command_sign').value
+        )
         self.max_linear_velocity = float(self.get_parameter('max_linear_velocity').value)
         self.max_angular_velocity = float(self.get_parameter('max_angular_velocity').value)
         self.publish_zero_on_timeout = bool(self.get_parameter('publish_zero_on_timeout').value)
@@ -39,6 +47,7 @@ class CmdVelBridge(Node):
         self.cmd_w = 0.0
         self.last_cmd_time = None
         self.last_published = None
+        self.last_logged_cmd = None
 
         self.cmd_sub = self.create_subscription(Twist, self.cmd_vel_topic, self._cmd_vel_cb, 20)
         self.cmd_pub = self.create_publisher(Float64MultiArray, self.cmd_wheel_vel_topic, 20)
@@ -47,13 +56,20 @@ class CmdVelBridge(Node):
         self.get_logger().info(
             'cmd_vel_bridge 已启动 '
             f'cmd_vel={self.cmd_vel_topic} cmd_wheel_vel={self.cmd_wheel_vel_topic} '
-            f'R={self.wheel_radius} d={self.wheel_track}'
+            f'R={self.wheel_radius} d={self.wheel_track} '
+            f'wheel_signs=({self.left_wheel_command_sign}, {self.right_wheel_command_sign})'
         )
 
     def _cmd_vel_cb(self, msg: Twist):
         self.cmd_v = float(max(-self.max_linear_velocity, min(self.max_linear_velocity, msg.linear.x)))
         self.cmd_w = float(max(-self.max_angular_velocity, min(self.max_angular_velocity, msg.angular.z)))
         self.last_cmd_time = self.get_clock().now()
+        cmd_tuple = (round(self.cmd_v, 4), round(self.cmd_w, 4))
+        if cmd_tuple != self.last_logged_cmd:
+            self.get_logger().info(
+                f'received cmd_vel linear.x={self.cmd_v:.3f} angular.z={self.cmd_w:.3f}'
+            )
+            self.last_logged_cmd = cmd_tuple
 
     def _current_body_command(self):
         if self.last_cmd_time is None:
@@ -70,7 +86,10 @@ class CmdVelBridge(Node):
         left = (v - 0.5 * self.wheel_track * w) / self.wheel_radius
         right = (v + 0.5 * self.wheel_track * w) / self.wheel_radius
 
-        cmd = [float(left), float(right)]
+        cmd = [
+            float(self.left_wheel_command_sign * left),
+            float(self.right_wheel_command_sign * right),
+        ]
         if self.last_published is not None:
             if math.isclose(cmd[0], self.last_published[0], abs_tol=1e-9) and math.isclose(
                 cmd[1], self.last_published[1], abs_tol=1e-9
@@ -80,6 +99,13 @@ class CmdVelBridge(Node):
         msg = Float64MultiArray()
         msg.data = cmd
         self.cmd_pub.publish(msg)
+        if self.last_published is None or (
+            not math.isclose(cmd[0], self.last_published[0], abs_tol=1e-6)
+            or not math.isclose(cmd[1], self.last_published[1], abs_tol=1e-6)
+        ):
+            self.get_logger().info(
+                f'published wheel command left={cmd[0]:.3f} right={cmd[1]:.3f}'
+            )
         self.last_published = cmd
 
 

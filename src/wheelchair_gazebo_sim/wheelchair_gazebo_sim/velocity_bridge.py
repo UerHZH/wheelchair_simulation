@@ -12,6 +12,7 @@
 import math
 
 import rclpy
+from gazebo_msgs.msg import ModelStates
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from sensor_msgs.msg import Imu, JointState
@@ -38,6 +39,10 @@ class VelocityBridge(Node):
         self.declare_parameter('controller_topic', '/velocity_controller/commands')
         self.declare_parameter('publish_tf', True)
         self.declare_parameter('odom_topic', '/odom')
+        self.declare_parameter('model_name', 'wheelchair_nav')
+        self.declare_parameter('use_ground_truth_pose', True)
+        self.declare_parameter('left_wheel_velocity_sign', -1.0)
+        self.declare_parameter('right_wheel_velocity_sign', -1.0)
 
         self.R = float(self.get_parameter('wheel_radius').value)
         self.d = float(self.get_parameter('wheel_track').value)
@@ -51,6 +56,14 @@ class VelocityBridge(Node):
         self.startup_zero_cmd_sec = float(self.get_parameter('startup_zero_cmd_sec').value)
         self.publish_tf = bool(self.get_parameter('publish_tf').value)
         self.odom_topic = str(self.get_parameter('odom_topic').value)
+        self.model_name = str(self.get_parameter('model_name').value)
+        self.use_ground_truth_pose = bool(self.get_parameter('use_ground_truth_pose').value)
+        self.left_wheel_velocity_sign = float(
+            self.get_parameter('left_wheel_velocity_sign').value
+        )
+        self.right_wheel_velocity_sign = float(
+            self.get_parameter('right_wheel_velocity_sign').value
+        )
 
         self._reset_state()
 
@@ -63,6 +76,9 @@ class VelocityBridge(Node):
         )
         self.joint_sub = self.create_subscription(JointState, '/joint_states', self._joint_cb, 10)
         self.imu_sub = self.create_subscription(Imu, '/imu/data', self._imu_cb, 10)
+        self.model_states_sub = self.create_subscription(
+            ModelStates, '/gazebo/model_states', self._model_states_cb, 10
+        )
         self.reset_srv = self.create_service(Empty, '~/reset_episode', self._handle_reset_episode)
 
         odom_rate = float(self.get_parameter('odom_rate').value)
@@ -73,7 +89,9 @@ class VelocityBridge(Node):
         self.get_logger().info(
             f'轮速桥接已启动 R={self.R}m d={self.d}m '
             f'cmd={self.command_topic} controller={self.controller_topic} '
-            f'odom_frame={self.odom_frame} base_frame={self.base_frame}'
+            f'odom_frame={self.odom_frame} base_frame={self.base_frame} '
+            f'wheel_signs=({self.left_wheel_velocity_sign}, {self.right_wheel_velocity_sign}) '
+            f'use_ground_truth_pose={self.use_ground_truth_pose} model_name={self.model_name}'
         )
 
     def _reset_state(self):
@@ -82,6 +100,10 @@ class VelocityBridge(Node):
         self.yaw = 0.0
         self.left_vel = 0.0
         self.right_vel = 0.0
+        self.linear_x = 0.0
+        self.linear_y = 0.0
+        self.angular_z = 0.0
+        self.has_ground_truth_pose = False
         self.last_time = self.get_clock().now()
         self.pitch = 0.0
         self.roll = 0.0
@@ -121,8 +143,8 @@ class VelocityBridge(Node):
         try:
             li = msg.name.index('left_wheel_joint')
             ri = msg.name.index('right_wheel_joint')
-            self.left_vel = float(msg.velocity[li])
-            self.right_vel = float(msg.velocity[ri])
+            self.left_vel = self.left_wheel_velocity_sign * float(msg.velocity[li])
+            self.right_vel = self.right_wheel_velocity_sign * float(msg.velocity[ri])
         except (ValueError, IndexError):
             pass
 
@@ -140,12 +162,47 @@ class VelocityBridge(Node):
         sinp = max(-1.0, min(1.0, sinp))
         self.pitch = math.asin(sinp)
 
+    def _model_states_cb(self, msg: ModelStates):
+        if not self.use_ground_truth_pose:
+            return
+
+        try:
+            idx = msg.name.index(self.model_name)
+        except ValueError:
+            return
+
+        pose = msg.pose[idx]
+        twist = msg.twist[idx]
+        self.x = float(pose.position.x)
+        self.y = float(pose.position.y)
+
+        qx = pose.orientation.x
+        qy = pose.orientation.y
+        qz = pose.orientation.z
+        qw = pose.orientation.w
+        siny_cosp = 2.0 * (qw * qz + qx * qy)
+        cosy_cosp = 1.0 - 2.0 * (qy * qy + qz * qz)
+        self.yaw = math.atan2(siny_cosp, cosy_cosp)
+        self.linear_x = (
+            float(twist.linear.x) * math.cos(self.yaw)
+            + float(twist.linear.y) * math.sin(self.yaw)
+        )
+        self.linear_y = (
+            -float(twist.linear.x) * math.sin(self.yaw)
+            + float(twist.linear.y) * math.cos(self.yaw)
+        )
+        self.angular_z = float(twist.angular.z)
+        self.has_ground_truth_pose = True
+
     def _update_odom(self):
         now = self.get_clock().now()
         dt = (now - self.last_time).nanoseconds * 1e-9
         self.last_time = now
 
         if dt <= 0 or dt > 0.5:
+            return
+
+        if self.use_ground_truth_pose and not self.has_ground_truth_pose:
             return
 
         v_l = self.left_vel * self.R
@@ -158,14 +215,14 @@ class VelocityBridge(Node):
             or abs(self.roll) > self.max_tilt_for_odom
         )
 
-        if not tipped:
+        if not tipped and not self.use_ground_truth_pose:
             self.x += v * math.cos(self.yaw) * dt
             self.y += v * math.sin(self.yaw) * dt
             self.yaw += w * dt
             self.yaw = math.atan2(math.sin(self.yaw), math.cos(self.yaw))
         else:
-            v = 0.0
-            w = 0.0
+            v = self.linear_x if self.use_ground_truth_pose else 0.0
+            w = self.angular_z if self.use_ground_truth_pose else 0.0
 
         qz = math.sin(self.yaw / 2.0)
         qw = math.cos(self.yaw / 2.0)
@@ -195,6 +252,7 @@ class VelocityBridge(Node):
         odom.pose.pose.orientation.z = qz
         odom.pose.pose.orientation.w = qw
         odom.twist.twist.linear.x = v
+        odom.twist.twist.linear.y = self.linear_y if self.use_ground_truth_pose else 0.0
         odom.twist.twist.angular.z = w
         self.odom_pub.publish(odom)
 

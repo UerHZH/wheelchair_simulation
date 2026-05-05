@@ -1,4 +1,0 @@
-[console_scripts]
-lqr_controller = wheelchair_lqr_control.lqr_controller:main
-rl_lqr_cem_tuner = wheelchair_lqr_control.rl_lqr_cem_tuner:main
-
