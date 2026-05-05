@@ -1,1 +1,0 @@
-/home/hzh/wheelchair_simulation/build/wheelchair_nav_bringup/launch/nav_sim.launch.py

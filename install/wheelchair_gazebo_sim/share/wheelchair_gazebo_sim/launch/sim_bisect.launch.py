@@ -1,1 +1,0 @@
-/home/hzh/wheelchair_simulation/build/wheelchair_gazebo_sim/launch/sim_bisect.launch.py
