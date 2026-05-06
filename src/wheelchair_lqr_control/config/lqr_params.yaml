@@ -24,7 +24,7 @@
       fall_brake_torque_max: 25.0
       fall_brake_v_deadband: 0.01
       cmd_vel_linear_max: 0.02
-      cmd_vel_angular_max: 0.15
+      cmd_vel_angular_max: 0.6
       target_position_deadband: 0.02
       target_yaw_deadband_deg: 2.0
 
@@ -48,8 +48,9 @@
       pitch_bias_deg: 0.0
       target_pos_kp_deg_per_m: 4.0
       target_yaw_rate_kp: 1.2
-      yaw_rate_kp: 4.5
-      yaw_rate_limit: 0.2
+      yaw_rate_kp: 10.0
+      yaw_rate_limit: 0.8
+      yaw_torque_max: 6.0
 
     topics:
       imu: "/imu/data"

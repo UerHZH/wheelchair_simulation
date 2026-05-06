@@ -150,6 +150,7 @@ class LQRController(Node):
         self.declare_parameter('command_loop.target_yaw_rate_kp', 1.2)
         self.declare_parameter('command_loop.yaw_rate_kp', 4.5)
         self.declare_parameter('command_loop.yaw_rate_limit', 0.8)
+        self.declare_parameter('command_loop.yaw_torque_max', 6.0)
 
         self.declare_parameter('topics.imu', '/imu/data')
         self.declare_parameter('topics.odom', '/odom')
@@ -217,6 +218,7 @@ class LQRController(Node):
         self.target_yaw_rate_kp = float(self.get_parameter('command_loop.target_yaw_rate_kp').value)
         self.yaw_rate_kp = float(self.get_parameter('command_loop.yaw_rate_kp').value)
         self.yaw_rate_limit = float(self.get_parameter('command_loop.yaw_rate_limit').value)
+        self.yaw_torque_max = float(self.get_parameter('command_loop.yaw_torque_max').value)
 
         self.topic_imu = str(self.get_parameter('topics.imu').value)
         self.topic_odom = str(self.get_parameter('topics.odom').value)
@@ -421,6 +423,7 @@ class LQRController(Node):
             + velocity_error_term
         )
         yaw_torque = self.yaw_rate_kp * (yaw_rate_ref - self.yaw_rate)
+        yaw_torque = clamp(yaw_torque, -self.yaw_torque_max, self.yaw_torque_max)
 
         u_left = self.output_sign * (body_torque - yaw_torque)
         u_right = self.output_sign * (body_torque + yaw_torque)
