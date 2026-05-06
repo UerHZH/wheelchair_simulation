@@ -1,121 +1,53 @@
-# 二轮自平衡轮椅 — LQR 全状态控制 ROS2 包
+# 二轮自平衡轮椅控制包
 
-## 包结构
+这个包当前提供的是一版更小、更直接的自平衡控制器，用于替代之前过于复杂且不稳定的 LQR 状态机实现。
 
-```
-wheelchair_lqr_control/
-├── package.xml
-├── setup.py
-├── setup.cfg
-├── resource/
-│   └── wheelchair_lqr_control
-├── config/
-│   └── lqr_params.yaml          # LQR 参数配置
-├── launch/
-│   └── lqr_control.launch.py    # Launch 文件
-└── wheelchair_lqr_control/
-    ├── __init__.py
-    └── lqr_controller.py        # 控制器节点
-```
+现阶段目标很明确：
+- 先稳定实现原地平衡
+- 再验证小扰动恢复
+- 最后再考虑更复杂的目标跟踪
 
-## 依赖
+## 当前接口
 
-- ROS2 (Humble / Iron / Jazzy)
-- Python 3
-- `scipy` (Riccati 方程求解)
-- `numpy`
+订阅：
+- `/imu/data`
+- `/odom`
+- `/cmd_vel`
+- `/target_pose`
 
-```bash
-pip install scipy numpy
-```
-
-## 编译
-
-```bash
-# 放到 ROS2 工作空间的 src 目录下
-cp -r wheelchair_lqr_control ~/ros2_ws/src/
-cd ~/ros2_ws
-colcon build --packages-select wheelchair_lqr_control
-source install/setup.bash
-```
+发布：
+- `/cmd_torque`
 
 ## 运行
 
 ```bash
-# 启动控制器
 ros2 launch wheelchair_lqr_control lqr_control.launch.py
-
-# 指定自定义参数文件
-ros2 launch wheelchair_lqr_control lqr_control.launch.py config_file:=/path/to/my_params.yaml
 ```
 
-## 话题接口
-
-### 订阅 (输入)
-
-| 话题 | 类型 | 说明 |
-|------|------|------|
-| `/imu/data` | `sensor_msgs/Imu` | IMU 数据（四元数 + 角速度） |
-| `/odom` | `nav_msgs/Odometry` | 里程计（位移 + 速度） |
-| `/target_pose` | `geometry_msgs/PoseStamped` | 目标位姿（位置 + 航向） |
-
-### 发布 (输出)
-
-| 话题 | 类型 | 说明 |
-|------|------|------|
-| `/cmd_torque` | `geometry_msgs/Wrench` | 左右轮力矩命令 |
-
-力矩映射：
-- `torque.x` → τ_L (左轮力矩, N·m)
-- `torque.y` → τ_R (右轮力矩, N·m)
-
-## 发送目标指令
+或通过仿真总启动：
 
 ```bash
-# 发送目标位置 1.0m，航向 0.5rad (≈28.6°)
-ros2 topic pub --once /target_pose geometry_msgs/msg/PoseStamped \
-  "{header: {frame_id: 'base_link'}, \
-    pose: {position: {x: 1.0, y: 0.0, z: 0.0}, \
-           orientation: {x: 0.0, y: 0.0, z: 0.247, w: 0.969}}}"
+ros2 launch wheelchair_gazebo_sim sim.launch.py run_lqr:=true
 ```
 
-> orientation.z / orientation.w 需要根据目标 yaw 角计算：
-> `z = sin(yaw/2)`, `w = cos(yaw/2)`
+虽然可执行名仍然是 `lqr_controller`，但内部实现已经改成简化自平衡控制器，以保持现有启动链路兼容。
 
-## 参数配置
+## 参数
 
-所有参数在 `config/lqr_params.yaml` 中配置，支持运行时热加载：
+参数文件：
 
-```yaml
-# 修改 LQR 权重
-lqr:
-  Q: [2000.0, 500.0, 100000.0, 1000.0, 100.0, 100.0]
-  R: [2.0, 2.0]
+[`config/lqr_params.yaml`](./config/lqr_params.yaml)
 
-# 修改力矩限幅
-limits:
-  torque_max: 50.0
+关键参数分组：
+- `control`: 运行频率、`cmd_vel` 使用方式、符号配置
+- `limits`: 力矩限幅、倾角阈值、速度指令限幅
+- `balance_loop`: 俯仰平衡主增益
+- `command_loop`: 速度命令到俯仰参考的映射
 
-# 修改控制频率
-control:
-  rate: 100.0
+## 说明
 
-# 修改话题名称（适配你的机器人）
-topics:
-  imu: "/imu/data"
-  odom: "/odom"
-  cmd_torque: "/cmd_torque"
-  target_pose: "/target_pose"
-```
-
-## 控制原理
-
-```
-状态向量: x = [p, v, θ, ω, ψ, ψ̇]
-参考向量: r = [p_ref, 0, 0, 0, ψ_ref, 0]
-状态误差: e = x - r
-控制律:   u = -K * e
-```
-
-K 矩阵由 `scipy.linalg.solve_continuous_are` 在线求解 Riccati 方程得到，
-与 MATLAB `lqr(A, B, Q, R)` 结果一致。
+当前实现参考了 `~/ros2_sbr` 中“小型自平衡控制器”的思路，但已适配到本仓库轮椅模型的：
+- IMU 话题
+- 里程计话题
+- 力矩输出接口
+- Gazebo 仿真链路

@@ -24,6 +24,7 @@ from launch.actions import (
 )
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
@@ -217,6 +218,19 @@ def _launch_setup(context, *args, **kwargs):
             output='screen',
         )
 
+        effort_ctrl = Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=[
+                'effort_controller',
+                '--controller-manager', '/controller_manager',
+                '--controller-manager-timeout', '120',
+                '--switch-timeout', '120',
+            ],
+            output='screen',
+            condition=IfCondition(LaunchConfiguration('run_lqr')),
+        )
+
         velocity_ctrl = Node(
             package='controller_manager',
             executable='spawner',
@@ -227,6 +241,23 @@ def _launch_setup(context, *args, **kwargs):
                 '--switch-timeout', '120',
             ],
             output='screen',
+            condition=IfCondition(LaunchConfiguration('run_cascade')),
+        )
+
+        torque_bridge = Node(
+            package='wheelchair_gazebo_sim',
+            executable='torque_bridge',
+            output='screen',
+            respawn=True,
+            respawn_delay=1.0,
+            parameters=[{
+                'wheel_radius': variant['wheel_radius'],
+                'wheel_track': variant['wheel_track'],
+                'odom_frame': 'odom',
+                'base_frame': 'base_link',
+                'use_sim_time': True,
+            }],
+            condition=IfCondition(LaunchConfiguration('run_lqr')),
         )
 
         velocity_bridge = Node(
@@ -258,9 +289,10 @@ def _launch_setup(context, *args, **kwargs):
             }],
         )
 
+        on_effort_ctrl_exit = [torque_bridge]
         on_velocity_ctrl_exit = [velocity_bridge]
 
-        if model_variant == 'nav':
+        if model_variant == 'nav' and run_cascade_enabled:
             on_velocity_ctrl_exit.append(cmd_vel_bridge)
 
         if run_lqr_enabled or run_cascade_enabled:
@@ -282,7 +314,10 @@ def _launch_setup(context, *args, **kwargs):
                     'use_sim_time': True,
                 }],
             )
-            on_velocity_ctrl_exit.append(episode_reset_manager)
+            if run_lqr_enabled:
+                on_effort_ctrl_exit.append(episode_reset_manager)
+            if run_cascade_enabled:
+                on_velocity_ctrl_exit.append(episode_reset_manager)
 
         if (run_lqr_enabled or run_cascade_enabled) and use_target_sender_enabled:
             target_sender = Node(
@@ -295,14 +330,29 @@ def _launch_setup(context, *args, **kwargs):
                     'use_sim_time': True,
                 }],
             )
-            on_velocity_ctrl_exit.append(target_sender)
+            if run_lqr_enabled:
+                on_effort_ctrl_exit.append(target_sender)
+            if run_cascade_enabled:
+                on_velocity_ctrl_exit.append(target_sender)
 
         actions.extend([
             TimerAction(period=3.0, actions=[js_broadcaster]),
             RegisterEventHandler(
                 event_handler=OnProcessExit(
                     target_action=js_broadcaster,
+                    on_exit=[effort_ctrl],
+                )
+            ),
+            RegisterEventHandler(
+                event_handler=OnProcessExit(
+                    target_action=js_broadcaster,
                     on_exit=[velocity_ctrl],
+                )
+            ),
+            RegisterEventHandler(
+                event_handler=OnProcessExit(
+                    target_action=effort_ctrl,
+                    on_exit=on_effort_ctrl_exit,
                 )
             ),
             RegisterEventHandler(
