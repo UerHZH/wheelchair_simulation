@@ -60,6 +60,7 @@ class LQRController(Node):
         self.cmd_v = 0.0
         self.cmd_w = 0.0
         self.last_cmd_vel_time: Optional[object] = None
+        self.velocity_ref_state = 0.0
 
         self.target_x = 0.0
         self.target_yaw = 0.0
@@ -80,6 +81,8 @@ class LQRController(Node):
             'i': 0.0,
             'vd': 0.0,
             've': 0.0,
+            'vff': 0.0,
+            'zb': 0.0,
             'tau_l': 0.0,
             'tau_r': 0.0,
         }
@@ -131,6 +134,7 @@ class LQRController(Node):
         self.declare_parameter('limits.cmd_vel_angular_max', 0.6)
         self.declare_parameter('limits.target_position_deadband', 0.02)
         self.declare_parameter('limits.target_yaw_deadband_deg', 2.0)
+        self.declare_parameter('limits.zero_cmd_brake_torque_max', 14.0)
 
         self.declare_parameter('balance_loop.kp_pitch', 160.0)
         self.declare_parameter('balance_loop.kd_pitch', 36.0)
@@ -139,6 +143,8 @@ class LQRController(Node):
         self.declare_parameter('balance_loop.int_leak', 0.06)
         self.declare_parameter('balance_loop.kp_velocity_damp', 25.0)
         self.declare_parameter('balance_loop.kp_velocity_error', 20.0)
+        self.declare_parameter('balance_loop.kp_velocity_ff', 0.0)
+        self.declare_parameter('balance_loop.kp_zero_cmd_brake', 0.0)
         self.declare_parameter('recover.pitch_kp_deg_per_deg', 0.6)
         self.declare_parameter('recover.pitch_rate_kp_deg_per_deg_s', 0.03)
         self.declare_parameter('recover.velocity_ref_per_pitch_deg', 0.015)
@@ -151,6 +157,9 @@ class LQRController(Node):
         self.declare_parameter('command_loop.yaw_rate_kp', 4.5)
         self.declare_parameter('command_loop.yaw_rate_limit', 0.8)
         self.declare_parameter('command_loop.yaw_torque_max', 6.0)
+        self.declare_parameter('command_loop.velocity_ref_accel_limit', 0.6)
+        self.declare_parameter('command_loop.velocity_ref_decel_limit', 1.6)
+        self.declare_parameter('command_loop.velocity_ref_deadband', 0.0005)
 
         self.declare_parameter('topics.imu', '/imu/data')
         self.declare_parameter('topics.odom', '/odom')
@@ -189,6 +198,9 @@ class LQRController(Node):
         self.target_yaw_deadband = math.radians(
             float(self.get_parameter('limits.target_yaw_deadband_deg').value)
         )
+        self.zero_cmd_brake_torque_max = float(
+            self.get_parameter('limits.zero_cmd_brake_torque_max').value
+        )
 
         self.kp_pitch = float(self.get_parameter('balance_loop.kp_pitch').value)
         self.kd_pitch = float(self.get_parameter('balance_loop.kd_pitch').value)
@@ -197,6 +209,8 @@ class LQRController(Node):
         self.int_leak = float(self.get_parameter('balance_loop.int_leak').value)
         self.kp_velocity_damp = float(self.get_parameter('balance_loop.kp_velocity_damp').value)
         self.kp_velocity_error = float(self.get_parameter('balance_loop.kp_velocity_error').value)
+        self.kp_velocity_ff = float(self.get_parameter('balance_loop.kp_velocity_ff').value)
+        self.kp_zero_cmd_brake = float(self.get_parameter('balance_loop.kp_zero_cmd_brake').value)
         self.recover_pitch_kp = math.radians(
             float(self.get_parameter('recover.pitch_kp_deg_per_deg').value)
         )
@@ -219,6 +233,13 @@ class LQRController(Node):
         self.yaw_rate_kp = float(self.get_parameter('command_loop.yaw_rate_kp').value)
         self.yaw_rate_limit = float(self.get_parameter('command_loop.yaw_rate_limit').value)
         self.yaw_torque_max = float(self.get_parameter('command_loop.yaw_torque_max').value)
+        self.velocity_ref_accel_limit = float(
+            self.get_parameter('command_loop.velocity_ref_accel_limit').value
+        )
+        self.velocity_ref_decel_limit = float(
+            self.get_parameter('command_loop.velocity_ref_decel_limit').value
+        )
+        self.velocity_ref_deadband = float(self.get_parameter('command_loop.velocity_ref_deadband').value)
 
         self.topic_imu = str(self.get_parameter('topics.imu').value)
         self.topic_odom = str(self.get_parameter('topics.odom').value)
@@ -292,7 +313,19 @@ class LQRController(Node):
             )
         self._publish_torque(brake, brake)
 
-    def _compute_pitch_ref(self) -> tuple[float, float, float]:
+    def _update_velocity_ref(self, target: float, dt: float) -> float:
+        delta = target - self.velocity_ref_state
+        rate_limit = self.velocity_ref_accel_limit
+        if abs(target) < abs(self.velocity_ref_state):
+            rate_limit = self.velocity_ref_decel_limit
+        max_step = max(0.0, rate_limit) * dt
+        delta = clamp(delta, -max_step, max_step)
+        self.velocity_ref_state += delta
+        if abs(self.velocity_ref_state) < self.velocity_ref_deadband:
+            self.velocity_ref_state = 0.0
+        return self.velocity_ref_state
+
+    def _compute_pitch_ref(self) -> tuple[float, float, float, bool]:
         cmd_vel_active = self._is_cmd_vel_active()
         cmd_motion_requested = cmd_vel_active and (abs(self.cmd_v) > 1e-4 or abs(self.cmd_w) > 1e-3)
 
@@ -322,7 +355,7 @@ class LQRController(Node):
                 -self.recover_velocity_ref_max,
                 self.recover_velocity_ref_max,
             )
-            return self.pitch_bias + recover_pitch, 0.0, velocity_ref
+            return self.pitch_bias + recover_pitch, 0.0, velocity_ref, True
 
         if cmd_motion_requested:
             self._set_mode('active')
@@ -354,7 +387,8 @@ class LQRController(Node):
         pitch_ref = clamp(pitch_ref, -self.pitch_ref_max, self.pitch_ref_max)
         yaw_rate_ref = clamp(yaw_rate_ref, -self.yaw_rate_limit, self.yaw_rate_limit)
         self._set_mode('active')
-        return pitch_ref, yaw_rate_ref, velocity_ref
+        motion_requested = cmd_motion_requested or target_motion_requested
+        return pitch_ref, yaw_rate_ref, velocity_ref, motion_requested
 
     def _control_loop(self) -> None:
         if not self.imu_ready or not self.odom_ready:
@@ -402,7 +436,8 @@ class LQRController(Node):
                 self.get_logger().info('fall lock released')
             return
 
-        pitch_ref, yaw_rate_ref, velocity_ref = self._compute_pitch_ref()
+        pitch_ref, yaw_rate_ref, velocity_ref_cmd, motion_requested = self._compute_pitch_ref()
+        velocity_ref = self._update_velocity_ref(velocity_ref_cmd, dt)
 
         theta_err = pitch_ref - self.pitch
         if np.all(np.abs(self.u_prev) < 0.98 * self.torque_max):
@@ -415,12 +450,22 @@ class LQRController(Node):
         integral_term = self.ki_pitch * self.int_pitch
         velocity_damp_term = self.kp_velocity_damp * (0.0 - self.v)
         velocity_error_term = self.kp_velocity_error * (velocity_ref - self.v)
+        velocity_ff_term = self.kp_velocity_ff * velocity_ref
+        zero_brake_term = 0.0
+        if not motion_requested and abs(velocity_ref_cmd) < 1e-5:
+            zero_brake_term = clamp(
+                self.kp_zero_cmd_brake * (0.0 - self.v),
+                -self.zero_cmd_brake_torque_max,
+                self.zero_cmd_brake_torque_max,
+            )
         body_torque = (
             pitch_term
             + pitch_rate_term
             + integral_term
             + velocity_damp_term
             + velocity_error_term
+            + velocity_ff_term
+            + zero_brake_term
         )
         yaw_torque = self.yaw_rate_kp * (yaw_rate_ref - self.yaw_rate)
         yaw_torque = clamp(yaw_torque, -self.yaw_torque_max, self.yaw_torque_max)
@@ -440,6 +485,8 @@ class LQRController(Node):
             'i': integral_term,
             'vd': velocity_damp_term,
             've': velocity_error_term,
+            'vff': velocity_ff_term,
+            'zb': zero_brake_term,
             'tau_l': float(u[0]),
             'tau_r': float(u[1]),
         }
@@ -463,7 +510,8 @@ class LQRController(Node):
                 f'ψdot={math.degrees(self.yaw_rate):.2f}/{math.degrees(yaw_rate_ref):.2f}°/s  '
                 f'int_pitch={self.int_pitch:.3f}  '
                 f'terms[p={pitch_term:.2f},d={pitch_rate_term:.2f},i={integral_term:.2f},'
-                f'vd={velocity_damp_term:.2f},ve={velocity_error_term:.2f}]  '
+                f'vd={velocity_damp_term:.2f},ve={velocity_error_term:.2f},'
+                f'vff={velocity_ff_term:.2f},zb={zero_brake_term:.2f}]  '
                 f'τ_L={u[0]:.2f}  τ_R={u[1]:.2f}  '
                 f'sign[pitch={self.pitch_sign:+.0f},drive={self.drive_sign:+.0f},'
                 f'odom={self.odom_velocity_sign:+.0f},out={self.output_sign:+.0f}]'

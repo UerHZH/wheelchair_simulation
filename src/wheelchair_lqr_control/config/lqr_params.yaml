@@ -3,7 +3,7 @@
     control:
       rate: 100.0
       use_cmd_vel: true
-      cmd_vel_timeout_sec: 0.25
+      cmd_vel_timeout_sec: 0.15
       use_target_pose: false
       pitch_sign: 1.0
       odom_velocity_sign: 1.0
@@ -23,19 +23,22 @@
       fall_brake_kv: 120.0
       fall_brake_torque_max: 25.0
       fall_brake_v_deadband: 0.01
-      cmd_vel_linear_max: 0.02
-      cmd_vel_angular_max: 0.6
+      cmd_vel_linear_max: 0.12
+      cmd_vel_angular_max: 0.35
       target_position_deadband: 0.02
       target_yaw_deadband_deg: 2.0
+      zero_cmd_brake_torque_max: 11.0
 
     balance_loop:
       kp_pitch: 170.0
-      kd_pitch: 28.0
+      kd_pitch: 25.0
       ki_pitch: 1.0
       int_limit: 0.12
       int_leak: 0.06
-      kp_velocity_damp: 1.0
-      kp_velocity_error: 1.0
+      kp_velocity_damp: 2.8
+      kp_velocity_error: 4.2
+      kp_velocity_ff: 3.0
+      kp_zero_cmd_brake: 4.5
 
     recover:
       pitch_kp_deg_per_deg: 1.0
@@ -44,13 +47,16 @@
       velocity_ref_max: 0.02
 
     command_loop:
-      pitch_cmd_per_mps_deg: 1.0
+      pitch_cmd_per_mps_deg: 4.0
       pitch_bias_deg: 0.0
       target_pos_kp_deg_per_m: 4.0
       target_yaw_rate_kp: 1.2
-      yaw_rate_kp: 10.0
-      yaw_rate_limit: 0.8
-      yaw_torque_max: 6.0
+      yaw_rate_kp: 3.2
+      yaw_rate_limit: 0.45
+      yaw_torque_max: 2.0
+      velocity_ref_accel_limit: 0.90
+      velocity_ref_decel_limit: 1.80
+      velocity_ref_deadband: 0.0005
 
     topics:
       imu: "/imu/data"
