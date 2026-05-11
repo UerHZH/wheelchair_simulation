@@ -3,7 +3,11 @@
     control:
       rate_hz: 100.0
       use_cmd_vel: true
-      cmd_vel_timeout_sec: 2.0
+      enable_mode_switching: false
+      cmd_vel_timeout_sec: 0.35
+      cmd_release_hold_sec: 1.2
+      cmd_release_speed_gate: 0.12
+      debug_log_decimation: 10
       pitch_sign: 1.0
       drive_sign: 1.0
       output_sign: 1.0
@@ -23,17 +27,19 @@
       wheel_track: 0.5
       wheel_velocity_max: 30.0
       wheel_velocity_rate_max: 250.0
+      balance_wheel_velocity_max: 8.0
+      balance_wheel_velocity_rate_max: 80.0
       velocity_max: 0.06
       position_err_max: 0.40
       pitch_ref_max_deg: 0.35
-      pitch_abort_deg: 4.0
+      pitch_abort_deg: 10.0
       pitch_emergency_cut_deg: 25.0
       fall_lock_pitch_deg: 30.0
       fall_brake_kv: 120.0
       fall_brake_torque_max: 25.0
       fall_brake_v_deadband: 0.01
       cmd_vel_linear_max: 0.03
-      cmd_vel_angular_max: 0.6
+      cmd_vel_angular_max: 0.25
 
     target:
       position: 0.0
@@ -58,29 +64,43 @@
       kp_yaw: 1.2
 
     velocity_loop:
-      kp: 0.58940105
+      kp: 0.30
       ki: 0.0
-      accel_ref_max: 0.10
-      accel_ref_slew: 0.35
+      accel_ref_max: 0.06
+      accel_ref_slew: 0.18
       pitch_ff_velocity: 0.0
-      pitch_ff_accel: 0.02
-      v_ref_slew: 0.05
+      pitch_ff_accel: 0.0
+      v_ref_slew: 0.03
       int_limit: 0.2
 
     balance_loop:
-      kp_pitch: 81.37741741
-      kd_pitch: 38.0
-      ki_pitch: 5.0
+      kp_pitch: 68.0
+      kd_pitch: 36.0
+      ki_pitch: 2.0
       int_limit: 0.35
-      int_leak: 0.06
+      int_leak: 0.10
       recenter_pitch_deg: 1.5
       output_sign: -1.0
-      kp_velocity_damp: 10.0
+      kp_velocity_damp: 4.0
+      velocity_damp_max: 0.08
+      core_to_velocity_scale: 0.024
+      linear_velocity_cmd_max: 0.08
+      recover_linear_velocity_cmd_max: 0.80
+      recover_start_pitch_deg: 1.5
+      recover_full_pitch_deg: 10.0
+      command_pitch_gate_start_deg: 1.0
+      command_pitch_gate_stop_deg: 6.0
 
     yaw_loop:
-      kp_yaw_rate: 4.5
-      ki_yaw_rate: 0.8
+      kp_yaw_rate: 2.0
+      ki_yaw_rate: 0.1
       int_limit: 0.5
+      yaw_rate_cmd_max: 0.10
+      pitch_gate_start_deg: 2.0
+      pitch_gate_stop_deg: 8.0
+      pitch_rate_gate_start_deg_s: 25.0
+      pitch_rate_gate_stop_deg_s: 120.0
+      ref_slew: 0.4
 
     topics:
       imu: "/imu/data"
